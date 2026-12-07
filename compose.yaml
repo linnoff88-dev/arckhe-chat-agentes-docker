@@ -1,0 +1,87 @@
+# Caixa da imersão "Do chat ao agente" — notebook ou VPS.
+#
+#   cp env.exemplo .env              # ajuste memória/CPU e, se quiser, as chaves
+#   docker compose up -d             # sobe a oficina
+#   docker compose exec oficina bash # entra no terminal da caixa
+#   imersao-checar                   # (dentro) confere tudo
+#
+# Serviços extras, por perfil:
+#   docker compose --profile fila up -d     # inemaccbot rodando sozinho (precisa do .env dele)
+#   docker compose --profile agenda up -d   # agenda do canal (supercronic lê projetos/agenda/crontab)
+#   docker compose --profile atende up -d   # atende-leads em http://localhost:8080
+#
+# Numa VPS as portas ficam só em 127.0.0.1: acesse por túnel SSH (ssh -L 8080:127.0.0.1:8080 vps)
+# ou pela Tailscale. O Telegram funciona por saída (long polling), sem porta aberta.
+
+x-caixa: &caixa
+  image: ${CAIXA_IMAGEM:-ghcr.io/inematds/chat-agentes-docker:latest}
+  build:
+    context: .
+    args:
+      UID: ${CAIXA_UID:-1000}
+      GID: ${CAIXA_GID:-1000}
+      WHISPER_MODELO: ${WHISPER_MODELO:-small}
+      CHROMIUM: ${CHROMIUM:-0}
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    TZ: ${TZ:-America/Sao_Paulo}
+  volumes:
+    - ./projetos:/home/aluno/projetos
+    - claude:/home/aluno/.claude
+    - codex:/home/aluno/.codex
+    - gh:/home/aluno/.config/gh
+    - heygen:/home/aluno/.heygen
+  mem_limit: ${CAIXA_MEMORIA:-3g}
+  cpus: ${CAIXA_CPUS:-2.0}
+  logging:
+    driver: json-file
+    options: {max-size: "10m", max-file: "3"}
+
+services:
+  oficina:
+    <<: *caixa
+    container_name: ${CAIXA_NOME:-imersao}-oficina
+    restart: unless-stopped
+    init: true
+    stdin_open: true
+    tty: true
+    command: ["sleep", "infinity"]
+
+  fila:
+    <<: *caixa
+    container_name: ${CAIXA_NOME:-imersao}-fila
+    profiles: ["fila"]
+    restart: unless-stopped
+    init: true
+    working_dir: /home/aluno/projetos/inemaccbot
+    command: ["node", "dist/index.js"]
+    depends_on: [oficina]
+
+  agenda:
+    <<: *caixa
+    container_name: ${CAIXA_NOME:-imersao}-agenda
+    profiles: ["agenda"]
+    restart: unless-stopped
+    init: true
+    command: ["supercronic", "-passthrough-logs", "/home/aluno/projetos/agenda/crontab"]
+    depends_on: [oficina]
+
+  atende:
+    <<: *caixa
+    container_name: ${CAIXA_NOME:-imersao}-atende
+    profiles: ["atende"]
+    restart: unless-stopped
+    init: true
+    working_dir: /home/aluno/projetos/atende-leads
+    command: ["./atende", "serve", "--host", "0.0.0.0", "--porta", "8080", "--dados", "dados"]
+    ports:
+      - "127.0.0.1:${ATENDE_PORTA:-8080}:8080"
+    depends_on: [oficina]
+
+volumes:
+  claude:
+  codex:
+  gh:
+  heygen:

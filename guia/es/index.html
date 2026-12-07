@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<!--
+  Guía (ES) de la "Caja de la inmersión Del chat al agente" (Docker con todo lo que usa la inmersión). Versiones: en/ y es/.
+  Estándar de guía v2 (referencia: inematds/espera-sem-voce e inematds/inemaccbot/guia/docker).
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instala la inmersión Del chat al agente entera: agentes y 15 kits listos en un Docker</title>
+<meta name="description" content="Kit gratis de INEMA. Instalas, en tu portátil o en un VPS, un Docker con Claude Code, Codex, los 15 kits de la inmersión Del chat al agente, transcripción, voz y la cola en Telegram ya armados, y entras solo con tu suscripción.">
+<meta property="og:title" content="Instala la inmersión Del chat al agente entera: agentes y 15 kits listos en un Docker">
+<meta property="og:description" content="Todo lo que usa la inmersión, en una sola caja, en tu portátil o en un VPS. Kit gratis en inema.club, directo en internet.">
+<meta property="og:image" content="https://inematds.github.io/chat-agentes-docker/guia/assets/banner-es.jpg">
+<link rel="alternate" hreflang="pt-BR" href="https://inematds.github.io/chat-agentes-docker/guia/">
+<link rel="alternate" hreflang="en" href="https://inematds.github.io/chat-agentes-docker/guia/en/">
+<link rel="alternate" hreflang="es" href="https://inematds.github.io/chat-agentes-docker/guia/es/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0c0c10; --bg2:#14141b; --card:#16161e; --line:#272730; --dash:#4b4b5a;
+    --txt:#e9e9ee; --mut:#9a9aa6;
+    --fill:#FACC15; --tinta:#1a1206;      /* amarelo como preenchimento + letra sobre ele */
+    --amb-t:#FACC15;                      /* amarelo como letra: só no escuro */
+    --link:#FACC15; --foco:#FACC15;
+    --dica:#16161e; --dica-b:#FACC15;
+    --sky:#38bdf8; --pro:#cbd5e1;
+    color-scheme:dark;
+  }
+  body.light{
+    --bg:#f6f7f9; --bg2:#eceef2; --card:#ffffff; --line:#e1e3ea; --dash:#b4b7c4;
+    --txt:#1a1a22; --mut:#5b5b68;
+    --amb-t:#1a1a22; --link:#854d0e; --foco:#1a1a22;
+    --dica:#FEF9C3; --dica-b:#EAB308;
+    --sky:#0369a1; --pro:#b45309;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+  body{margin:0;background:var(--bg);color:var(--txt);font:400 17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  h1,h2,h3{font-family:Sora,system-ui,sans-serif;margin:0;line-height:1.12;letter-spacing:-.02em}
+  p{margin:0}
+  a{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+  body.light a{text-decoration-color:#FACC15;text-decoration-thickness:3px}
+  :focus-visible{outline:2px solid var(--foco);outline-offset:3px;border-radius:4px}
+  svg{flex:none}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  .col{max-width:760px}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* barra do topo: só a marca e o idioma */
+  .topo{border-bottom:1px solid var(--line)}
+  .topo .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+  .topo a{text-decoration:none;font:600 .875rem Sora,sans-serif}
+  .marca{display:inline-flex;align-items:center;gap:7px}
+  .marca .inema{color:var(--sky)} .marca .pro{color:var(--pro)} .marca .sep{color:var(--mut);opacity:.6}
+  .lang{display:inline-flex;gap:2px}
+  .lang a{color:var(--mut);padding:.35em .55em;border-radius:6px}
+  .lang a.on{color:var(--txt);background:var(--bg2)}
+
+  /* TOPO: o teste dos 5 segundos acontece aqui */
+  .hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:48px;align-items:center;padding-top:40px;padding-bottom:56px}
+  .hero h1{letter-spacing:-.03em}
+  .nome{display:inline-block;font:800 .9375rem/1.2 Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--amb-t);margin-bottom:14px}
+  body.light .nome{background:linear-gradient(transparent 55%,#FACC15 55%);padding:0 .25em}
+  .manchete{display:block;font-size:clamp(2.3rem,5.2vw,3.6rem);font-weight:800;line-height:1.04}
+  .manchete .l{display:block;text-wrap:balance}
+  .manchete em{font-style:normal;color:var(--amb-t)}
+  body.light .manchete em{background:linear-gradient(transparent 62%,#FACC15 62%)}
+  .lead{font-size:clamp(1.09rem,1.5vw,1.22rem);line-height:1.55;margin-top:18px;max-width:33em}
+  .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.55em;min-height:50px;padding:.7em 1.3em;border-radius:10px;border:1px solid var(--fill);background:var(--fill);color:var(--tinta);font:800 1rem Sora,sans-serif;text-decoration:none;cursor:pointer}
+  body.light a.btn{text-decoration:none}
+  .btn svg{width:18px;height:18px}
+  .btn.ghost{background:transparent;color:var(--txt);border-color:var(--line);font-weight:600}
+  .btn:hover{filter:brightness(1.07)} .btn.ghost:hover{border-color:var(--mut);filter:none}
+  .fatos{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:8px;font-size:.97rem;color:var(--txt)}
+  .fatos li{display:flex;gap:10px;align-items:flex-start}
+  .fatos svg{width:18px;height:18px;margin-top:.22em;color:var(--txt)}
+
+  /* caixa de imagem que ainda não existe */
+  .ph{margin:0;border:1.5px dashed var(--dash);border-radius:16px;background:repeating-linear-gradient(135deg,transparent 0 14px,rgba(127,127,150,.07) 14px 28px),var(--bg2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:18px;color:var(--mut)}
+  .ph svg{width:26px;height:26px}
+  .ph b{font:600 .8125rem/1.35 Sora,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--txt)}
+  .ph span{font-size:.9rem;line-height:1.4;max-width:26em}
+  .antesdepois{padding:0;aspect-ratio:4/3;position:relative;display:grid;grid-template-columns:1fr 1fr;align-items:stretch;gap:0;overflow:hidden}
+  .antesdepois .lado{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding:16px;text-align:left}
+  .antesdepois .lado + .lado{border-left:1.5px dashed var(--dash);background:rgba(250,204,21,.06)}
+  .antesdepois .rot{font:800 .8125rem Sora,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--txt)}
+  .antesdepois .lado span{font-size:.9rem;max-width:none}
+  .antesdepois .selo{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);width:max-content;max-width:86%;display:flex;flex-direction:column;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--dash);border-radius:12px;padding:12px 16px}
+
+  /* seções */
+  section{padding:68px 0;border-top:1px solid var(--line)}
+  h2{font-size:clamp(1.6rem,3.5vw,2.3rem);font-weight:800;text-wrap:balance}
+  .sub{color:var(--mut);margin-top:12px;max-width:38em}
+
+  /* passos: todos com a mesma forma */
+  .passos{margin-top:34px;display:grid;gap:16px}
+  .passo{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:start}
+  .passo > *{min-width:0}
+  .passo header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .n{flex:none;width:46px;height:46px;border-radius:12px;background:var(--fill);color:var(--tinta);font:800 1.4rem/46px Sora,sans-serif;text-align:center}
+  .passo h3{font-size:clamp(1.2rem,2.2vw,1.45rem);font-weight:800}
+  .quem{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;align-items:start;padding:11px 0;border-top:1px solid var(--line)}
+  .tag{display:inline-block;justify-self:start;margin-top:.15em;font:600 .75rem/1 Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:.5em .65em;border-radius:6px;border:1px solid var(--dash);color:var(--txt);white-space:nowrap}
+  .tag.vigia{background:var(--fill);border-color:var(--fill);color:var(--tinta)}   /* o programa do kit */
+  .tag.ia{background:var(--txt);border-color:var(--txt);color:var(--bg)}            /* a IA: outra peça, outra cor */
+  .porque{border-top:1px solid var(--line);padding-top:12px;color:var(--mut);font-size:.97rem}
+  .porque span{font:600 .75rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--txt);margin-right:.6em}
+  .ph-passo{aspect-ratio:4/3}
+  .dica{grid-column:1/-1;background:var(--dica);border:1px solid var(--line);border-left:4px solid var(--dica-b);border-radius:10px;padding:14px 18px}
+  .dica b{font-family:Sora,sans-serif;font-weight:600}
+
+  /* vídeos: dois curtos, em pé */
+  .videos{display:grid;grid-template-columns:repeat(2,minmax(0,230px));gap:16px;margin-top:26px}
+  .ph-short{aspect-ratio:9/16;padding:14px}
+
+  /* precisa / não faz */
+  .duas{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:30px}
+  .bloco{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;min-width:0}
+  .bloco h3{font-size:1.15rem;font-weight:800;margin-bottom:8px}
+  .lista{list-style:none;margin:0;padding:0}
+  .lista li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+  .lista li:first-child{border-top:none}
+  .lista svg{width:18px;height:18px;margin-top:.28em;color:var(--mut)}
+  .lista.sim svg{color:var(--txt)}
+  .lista strong{font-weight:600;display:block}
+  .lista span{color:var(--mut);font-size:.97rem}
+
+  /* começar */
+  .tres{list-style:none;counter-reset:c;margin:28px 0 0;padding:0;display:grid;gap:12px}
+  .tres li{counter-increment:c;display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;align-items:start}
+  .tres li::before{content:counter(c);width:34px;height:34px;border-radius:10px;border:1px solid var(--dash);font:800 1rem/32px Sora,sans-serif;text-align:center}
+  .tres p{padding-top:.2em}
+  .pedido{margin-top:26px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+  .pedido-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px 14px 12px 18px;border-bottom:1px solid var(--line)}
+  .pedido-barra p{font-size:.95rem;color:var(--mut)}
+  .pedido-barra .btn{min-height:44px;padding:.5em 1.05em}
+  .pedido pre{margin:0;padding:18px;font:400 .9rem/1.65 ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--txt)}
+  .depois{margin-top:18px;color:var(--mut);font-size:.97rem;display:grid;gap:6px}
+
+  /* perguntas */
+  .faq{margin-top:26px;border-top:1px solid var(--line)}
+  .faq details{border-bottom:1px solid var(--line)}
+  .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:17px 2px;font:600 1.05rem/1.35 Sora,sans-serif}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";flex:none;font:400 1.5rem/1 Inter,sans-serif;color:var(--mut)}
+  .faq details[open] summary::after{content:"\2212"}
+  .faq details p{padding:0 2px 18px;color:var(--mut);max-width:42em}
+
+  /* fecho */
+  .fecho{text-align:center}
+  .fecho h2{max-width:20em;margin:0 auto}
+  .fecho p{margin:16px auto 0;max-width:30em;font-size:1.1rem}
+  .fecho .cta{justify-content:center}
+
+  footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--mut);font-size:.9rem}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between}
+  footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+  footer a{color:var(--mut)}
+  footer a.inema{color:var(--sky)}
+  .tema{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:10px;min-height:40px;padding:.4em .9em;font:600 .875rem Sora,sans-serif;cursor:pointer}
+
+  @media (max-width:900px){
+    .hero .wrap{grid-template-columns:1fr;gap:34px;padding-top:34px;padding-bottom:48px}
+    .antesdepois{aspect-ratio:16/10}
+    .passo{grid-template-columns:1fr;gap:18px}
+    .ph-passo{aspect-ratio:16/9}
+    .duas{grid-template-columns:1fr}
+    section{padding:52px 0}
+  }
+  @media (max-width:480px){
+    .wrap{padding:0 16px}
+    .nome{margin-bottom:12px;font-size:.875rem}
+    .antesdepois{aspect-ratio:4/3} .antesdepois .selo{top:30%}
+    .lead{margin-top:16px}
+    .cta{margin-top:20px} .cta .btn{flex:1 1 auto}
+    .fatos{margin-top:20px}
+    .passo,.bloco{padding:18px}
+    .quem{grid-template-columns:1fr;gap:7px}
+    .tag{margin-top:0}
+    .n{width:40px;height:40px;line-height:40px;font-size:1.2rem}
+    .videos{grid-template-columns:1fr 1fr;gap:12px}
+    .ph-short{padding:10px}
+    .pedido-barra .btn{width:100%}
+  }
+  /* ===== v2 completo: o que voltou ===== */
+  :root{--azul:#3B9EFF}
+  body.light{--azul:#0b63c4}
+  .topo .wrap{flex-wrap:wrap}
+  .menu{display:flex;gap:4px 18px;flex-wrap:wrap}
+  .menu a{color:var(--mut);font-weight:600}
+  .menu a:hover{color:var(--txt)}
+  /* nome forte: VIGIA grande em azul (regra V11 do banner) + o nome do kit */
+  .marcao{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin-bottom:16px}
+  .marcao .vigia{font:800 clamp(2rem,4.4vw,2.9rem)/1 Sora,sans-serif;letter-spacing:-.01em;text-transform:uppercase;color:var(--azul)}
+  .marcao .esp{font:800 clamp(1.1rem,2vw,1.35rem)/1.1 Sora,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--amb-t)}
+  body.light .marcao .esp{background:linear-gradient(transparent 55%,#FACC15 55%);padding:0 .2em}
+  .manchete{font-size:clamp(2.1rem,4.6vw,3.2rem)}
+  .banner{margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  .banner img,.largo img,.pub img{display:block;width:100%;height:auto}
+  .largo{margin:28px 0 0;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+  /* públicos */
+  .publicos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+  .pub{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  .pub h3{font-size:1.15rem;font-weight:800;margin:16px 18px 8px}
+  .pub p{margin:0 18px;color:var(--mut);font-size:.97rem}
+  .pub .usa{margin:auto 18px 18px;padding-top:12px;color:var(--txt);font-size:.9rem}
+  .pub .usa b{color:var(--amb-t)}
+  /* passos sem imagem: uma coluna */
+  .passos{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .passo{grid-template-columns:1fr;display:block}
+  .analogia{margin-top:22px;background:var(--dica);border:1px solid var(--line);border-left:4px solid var(--dica-b);border-radius:10px;padding:14px 18px;max-width:52em}
+  .analogia b{font-family:Sora,sans-serif;font-weight:600}
+  /* três jeitos */
+  .jeitos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+  .jeito{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:10px}
+  .jeito:first-child{border-color:var(--fill)}
+  .jeito .num{font:600 .75rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+  .jeito h3{font-size:1.35rem;font-weight:800}
+  .jeito .bom{font-weight:600}
+  .jeito p{font-size:.97rem}
+  .jeito .origem{margin-top:auto;color:var(--mut);font-size:.88rem}
+  .chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+  .chips li{font:600 .78rem Inter,sans-serif;padding:.35em .6em;border-radius:6px;border:1px solid var(--dash);color:var(--txt)}
+  .tabela-wrap{overflow-x:auto;margin-top:22px;border:1px solid var(--line);border-radius:14px}
+  .tabela{border-collapse:collapse;width:100%;min-width:620px;font-size:.95rem}
+  .tabela th,.tabela td{padding:12px 14px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+  .tabela thead th{border-top:none;font:800 .95rem Sora,sans-serif;background:var(--bg2)}
+  .tabela tbody th{font-weight:600;color:var(--mut);white-space:nowrap}
+  /* silêncio / bilhete */
+  .bloco p + p{margin-top:12px}
+  .medido{border-left:3px solid var(--fill);padding-left:12px;font-weight:500}
+  .mut{color:var(--mut);font-size:.97rem}
+  .partes{margin:12px 0 0;padding-left:1.3em;display:grid;gap:8px}
+  .bloco .lista{margin:8px 0 12px}
+  /* vídeos */
+  .videos{grid-template-columns:repeat(2,minmax(0,260px))}
+  .short{margin:0}
+  .short a{position:relative;display:block;aspect-ratio:9/16;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--bg2)}
+  .short img{width:100%;height:100%;object-fit:cover;display:block}
+  .short .play{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.4rem}
+  .short figcaption{margin-top:10px;font:600 .95rem Sora,sans-serif}
+  /* prova */
+  .numeros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px}
+  .numero{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:8px}
+  .numero b{font:800 2.2rem/1 Sora,sans-serif;color:var(--amb-t)}
+  .numero span{color:var(--mut);font-size:.93rem}
+  #prova .sub{margin-top:20px;max-width:52em;font-size:.93rem}
+  @media (max-width:900px){
+    .publicos,.jeitos{grid-template-columns:1fr}
+    .passos{grid-template-columns:1fr}
+    .numeros{grid-template-columns:1fr 1fr}
+    .menu{display:none}
+  }
+  @media (max-width:480px){
+    .numeros{grid-template-columns:1fr}
+    .videos{grid-template-columns:1fr 1fr}
+  }
+  .largo.m{max-width:760px}
+  /* topo: a imagem da direita ocupa a altura do texto, sem flutuar */
+  .hero .wrap{align-items:stretch}
+  .hero-img{display:flex}
+  .hero-img img{width:100%;height:100%;object-fit:cover}
+  .largo.topo-sec{margin:0 0 40px}
+  @media (max-width:900px){ .hero-img img{height:auto;aspect-ratio:3/2} }
+  .diag{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:14px 10px 6px;position:relative}
+  .diag svg{width:100%;height:auto;display:block}
+  .diag .ctl{display:flex;justify-content:space-between;align-items:center;padding:4px 8px 8px;font:600 .78rem Sora;color:var(--mut)}
+  .diag .ctl button{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:.25em .7em;font:600 .78rem Sora;cursor:pointer}
+  .diag .ctl button:focus-visible{outline:2px solid var(--amb);outline-offset:2px}
+  .nd rect{fill:var(--nd);stroke:var(--line);stroke-width:1.5;transition:fill .35s,stroke .35s}
+  .nd.on rect{fill:var(--ndon);stroke:var(--amb)}
+  .nd.wait rect{stroke:var(--amb);stroke-dasharray:6 5}
+  .nd .t{font:700 15px Sora,sans-serif;fill:var(--txt)}
+  .nd .s{font:400 12.5px Inter,sans-serif;fill:var(--mut)}
+  .lnk{stroke:var(--mut);stroke-width:2;opacity:.45;stroke-dasharray:3 5}
+  .lb{font:600 11.5px Sora,sans-serif;fill:var(--mut)}
+  .ping{font:700 12px Sora,sans-serif;fill:var(--amb)}
+  body.light .ping{fill:#854d0e}
+  .tok{fill:var(--amb)} body.light .tok{fill:#EAB308}
+  .ring{fill:none;stroke:var(--amb);stroke-width:2;opacity:0}
+  .falha{font:600 11.5px Sora,sans-serif;fill:var(--bad)}  /* v2.2: duas imagens à direita no topo (banner ao lado do título, hero ao lado do botão) */
+  :root{--amb:#FACC15;--bad:#F0918A;--nd:#1b1b24;--ndon:#2a2410}
+  body.light{--amb:#a16207;--bad:#A83426;--nd:#ffffff;--ndon:#FEF9C3}
+  .hero .wrap{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"top f2" "bot f1";column-gap:44px;row-gap:26px;align-items:center}
+  .h-top{grid-area:top}.h-bot{grid-area:bot}
+  .hero .f1,.hero .f2{margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  .hero .f2{grid-area:f2}.hero .f1{grid-area:f1}
+  .hero .f1 img,.hero .f2 img{display:block;width:100%;height:auto}
+  .hero .f1 img{aspect-ratio:16/9;object-fit:cover}
+  .h-bot .lead{margin-top:0}
+  /* fluxo do vigia ao lado dos 4 passos */
+  .fluxo{display:grid;grid-template-columns:340px minmax(0,1fr);gap:24px;margin-top:30px;align-items:start}
+  .fluxo-diag{position:sticky;top:16px}
+  .fluxo .passos{margin-top:0;grid-template-columns:1fr}
+  .legenda{color:var(--mut);font-size:.85rem;margin-top:8px;text-align:center}
+  .jeito .diag{margin-bottom:6px}
+  .ver-fluxo{font:600 .85rem Sora,sans-serif;text-decoration:none}
+  @media (max-width:900px){
+    .hero .wrap{grid-template-columns:1fr;grid-template-areas:"top" "f2" "bot" "f1"}
+    .fluxo{grid-template-columns:1fr}
+    .fluxo-diag{position:static;max-width:380px;margin:0 auto;width:100%}
+  }
+  /* v2.3 */
+  .hero .wrap{align-items:start}
+  .h-top .lead{margin-top:18px}
+  .h-bot{align-self:start}
+  .hero .f2,.hero .f1{align-self:start}  /* banner sempre no topo (Nei, 02/12) */
+  .hero .f1{align-self:start}
+  .hero .f2{align-self:start;margin-top:6px}
+  .fluxo-baixo{max-width:420px;margin:26px auto 0}
+  .passos{grid-template-columns:1fr !important;max-width:860px}
+  .kicker{font:800 .8rem Sora,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--amb-t);margin-bottom:10px}
+  .kicker-s{font:700 .78rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-bottom:10px;text-align:center}
+  .diags3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+  .questao{margin-top:36px;padding-top:28px;border-top:1px dashed var(--line)}
+  .questao:first-of-type{border-top:none;padding-top:0}
+  .q-tit{display:flex;align-items:center;gap:14px;font-size:clamp(1.3rem,2.6vw,1.7rem);font-weight:800}
+  .q-tit span{flex:none;width:42px;height:42px;border-radius:12px;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.2rem}
+  .questao .sub{margin-top:12px}
+  @media (max-width:900px){
+    .diags3{grid-template-columns:1fr;max-width:420px;margin:0 auto}
+  }
+  /* v2.4: respiro */
+  .risco{border:0;border-top:1px solid var(--line);margin:44px 0 40px}
+  .largo.topo-sec{margin:0}
+  #jeitos .jeitos{gap:24px;margin-top:32px}
+  #jeitos .tabela-wrap{margin-top:48px}
+  #jeitos .kicker-s{margin-top:56px !important;margin-bottom:16px}
+  #jeitos .diags3{gap:24px}
+  @media (max-width:640px){
+    .tabela-wrap{position:relative;background:linear-gradient(to left,rgba(250,204,21,.18),transparent 28px) right/28px 100% no-repeat}
+    .tabela-wrap::before{content:"\2194";position:sticky;left:0;display:block;text-align:right;padding:6px 10px 0;color:var(--amb-t);font:700 1rem Sora,sans-serif}
+  }
+  /* v2.5 */
+  .kicker{font:800 clamp(1.35rem,2.6vw,1.75rem)/1.1 Sora,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--amb-t);margin-bottom:14px;padding-bottom:12px;border-bottom:3px solid var(--fill);display:inline-block}
+  .frase{font-size:clamp(1.1rem,1.6vw,1.25rem);line-height:1.6}
+  .tres-j{margin:16px 0;padding-left:1.2em;display:grid;gap:8px;font-size:1.05rem}
+  .tres-j b{color:var(--amb-t)}
+  .jeitos-l{display:grid;gap:40px;margin-top:32px}
+  .jeito-l{display:grid;grid-template-columns:340px minmax(0,1fr);gap:32px;align-items:start;padding-bottom:40px;border-bottom:1px solid var(--line)}
+  .jl-txt{display:flex;flex-direction:column;gap:12px}
+  .jl-txt .num{font:600 .8rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+  .jl-txt h3{font-size:1.5rem;font-weight:800}
+  .jl-txt .bom{font-weight:600}
+  .jl-txt .origem{color:var(--mut);font-size:.9rem}
+  .jl-txt .analogia{margin-top:4px}
+  .cartoes3{display:grid;grid-template-columns:1fr;gap:12px;margin-top:22px}
+  .cartoes3 h3{font-size:1.05rem;margin-bottom:6px}
+  @media (max-width:900px){.jeito-l{grid-template-columns:1fr}.jl-diag{max-width:380px;width:100%;margin:0 auto}}
+  .quem{grid-template-columns:128px minmax(0,1fr)}
+  @media (max-width:480px){.quem{grid-template-columns:1fr}}
+  /* tabela de estado: cartões no celular, cada célula com o seu rótulo */
+  @media (max-width:640px){
+    .tabela-wrap{background:none;overflow:visible}
+    .tabela-wrap::before{display:none}
+    .tabela{min-width:0}
+    .tabela thead{display:none}
+    .tabela,.tabela tbody,.tabela tr,.tabela th,.tabela td{display:block;width:100%}
+    .tabela tr{border-top:1px solid var(--line);padding:12px 0}
+    .tabela tr:first-child{border-top:none}
+    .tabela th,.tabela td{border:0;padding:3px 16px;white-space:normal}
+    .tabela tbody th{color:var(--txt);font:800 1.05rem Sora,sans-serif}
+    .tabela td::before{content:attr(data-l) ": ";font-weight:600;color:var(--mut)}
+    .tabela td:last-child{color:var(--txt);font-weight:600}
+  }
+  /* caixa do chat ao agente: manchete no tamanho do padrão v2 (3 linhas ao lado do banner) */
+  .manchete{font-size:clamp(1.7rem,3.6vw,2.5rem)}
+  @media (max-width:480px){.manchete{font-size:clamp(1.6rem,6.4vw,2.2rem)}}
+  .publicos{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pub .quem-img{width:100%;aspect-ratio:3/2;object-fit:cover}
+  .partes-c{list-style:none;margin:16px 0;padding:0;display:grid;gap:8px}
+  .partes-c li{display:flex;gap:10px;align-items:flex-start}
+  .partes-c li::before{content:"";flex:none;width:8px;height:8px;margin-top:.62em;border-radius:2px;background:var(--fill)}
+  .partes-c b{color:var(--amb-t)}
+  .resumo-p + .resumo-p{margin-top:12px}
+  #resumo .kicker-s{text-align:left;margin-top:26px}
+  @media (max-width:900px){.publicos{grid-template-columns:1fr}}
+</style>
+
+</head>
+<body>
+
+<div class="topo"><div class="wrap">
+  <span class="marca">
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <span class="sep" aria-hidden="true">-</span>
+    <a class="pro" href="https://inema.pro" target="_blank" rel="noopener">PRO</a>
+  </span>
+  <nav class="menu" aria-label="Secciones">
+    <a href="#jeitos">Qué trae la caja</a><a href="#importantes">Preguntas</a><a href="#comecar">En la práctica</a><a href="#video">Video</a><a href="#prova">Medido</a>
+  </nav>
+  <span class="lang" aria-label="Idioma">
+    <a href="../">PT</a>
+    <a href="../en/">EN</a>
+    <a class="on" href="./" aria-current="true">ES</a>
+  </span>
+</div></div>
+
+<header class="hero" id="top"><div class="wrap">
+  <div class="h-top">
+    <h1>
+      <span class="marcao"><span class="vigia">Caja</span> <span class="esp">Del chat al agente</span></span><span class="vh">: </span>
+      <span class="manchete"><span class="l">¿Te trabaste al instalar?</span> <span class="l">¿Quieres el agente 24 horas?</span> <span class="l"><em>Recibe la inmersión lista.</em></span></span>
+    </h1>
+    <p class="lead">Este kit instala, de una vez, todo lo que usan los tres días de la inmersión "Del chat al agente": Claude Code, Codex, 15 kits listos, transcripción y la cola en Telegram. Viene todo dentro de un Docker (una caja cerrada que no toca el resto de la computadora), en tu portátil o en un servidor alquilado encendido las 24 horas. Entras con tu suscripción de Claude o de ChatGPT.</p>
+  </div>
+  <figure class="f2"><img src="../assets/banner-es.jpg" alt="Caja Del chat al agente: todo listo en un Docker, en el portátil o en un VPS" width="1400" height="788"></figure>
+  <div class="h-bot">
+    <div class="cta">
+      <a class="btn" href="#comecar">Copiar el pedido y empezar
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg></a>
+      <a class="btn ghost" href="#jeitos">Ver qué trae la caja</a>
+    </div>
+    <ul class="fatos">
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Kit gratis y abierto. Sin programar: pegas un pedido en Claude Code o en Codex, y él arma la caja.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Necesitas Docker Desktop (Windows, Mac o Linux) o un VPS, Claude Code o Codex instalado, y tu suscripción de Claude o de ChatGPT.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Una revisión lista dice OK o FALTA para cada pieza, sin mostrar ninguna contraseña.</span></li>
+    </ul>
+  </div>
+  <figure class="f1"><img src="../assets/hero.jpg" alt="Portátil abierto junto a un pequeño contenedor de barco con cajas ordenadas dentro" width="1100" height="734"></figure>
+</div></header>
+
+<main>
+
+<section id="resumo"><div class="wrap"><div class="col">
+  <p class="kicker">En una frase</p>
+  <p class="frase"><strong>Instalas, en tu portátil o en un VPS, una caja Docker con Claude Code, Codex, los 15 kits de la inmersión, transcripción, voz y la cola en Telegram ya armados, y entras solo con tu suscripción.</strong></p>
+  <p class="kicker-s">Qué es Docker</p>
+  <p class="resumo-p">Docker es una caja cerrada que lleva los programas y todo lo que ellos necesitan (versiones, bibliotecas, herramientas). La caja funciona igual en cualquier máquina: no instalas pieza por pieza y, si hay un problema, la borras y la subes de nuevo, sin ensuciar el computador. Es como un contenedor de barco: el puerto no necesita saber qué va dentro.</p>
+  <p class="kicker-s">Qué es un VPS</p>
+  <p class="resumo-p">Un VPS es un computador alquilado en un centro de datos, que se paga por mes y está encendido todo el tiempo. Con la caja allí, tu asistente y tu cola de pedidos siguen en el aire con el portátil cerrado.</p>
+  <p class="resumo-p">La caja junta tres cosas:</p>
+  <ul class="partes-c">
+    <li><span><b>los agentes</b>: Claude Code y Codex instalados, esperando tu login;</span></li>
+    <li><span><b>los 15 kits</b> que usa la inmersión, ya copiados a tu carpeta de proyectos;</span></li>
+    <li><span><b>los servicios</b> que pueden quedar encendidos las 24 horas: el terminal, la cola, la agenda y la atención.</span></li>
+  </ul>
+  <p class="mut">La inmersión "Del chat al agente" (11 al 13/12/2026, Refúgio INEMA, Canela-RS) es el origen: día 1, el terminal y tu Jarvis (un asistente personal); día 2, colas y redes en automático; día 3, atención y harness (los bloqueos y revisiones alrededor del agente). La caja trae lo que usan los tres días.</p>
+</div></div></section>
+
+<section id="quem"><div class="wrap">
+  <p class="kicker">Para quién</p>
+  <h2>Es para ti si…</h2>
+  <div class="publicos">
+    <article class="pub"><img class="quem-img" src="../assets/quem-windows.jpg" alt="Alumna en un portátil mira aliviada la pantalla del terminal funcionando, en un salón de clases" loading="lazy" width="760" height="506">
+      <h3>Usas Windows y te trabaste en el terminal</h3>
+      <p>El terminal de Windows no es el de Mac ni el de Linux, y mucha gente se detiene antes de empezar. En la caja, el terminal es el mismo para todos, ya con todo instalado.</p>
+      <p class="usa">Usa: <b>el taller (el terminal de la caja)</b></p></article>
+    <article class="pub"><img class="quem-img" src="../assets/quem-vps.jpg" alt="Hombre cierra el portátil por la noche mientras el celular recibe mensajes" loading="lazy" width="760" height="506">
+      <h3>Quieres el Jarvis y la cola encendidos las 24 horas</h3>
+      <p>Subes la misma caja en un VPS. El bot de la cola atiende por Telegram y la agenda corre a la hora, con tu computador apagado.</p>
+      <p class="usa">Usa: <b>la cola y la agenda</b></p></article>
+    <article class="pub"><img class="quem-img" src="../assets/quem-casa.jpg" alt="Mujer en casa, en la mesa de la cocina, rehace ejercicios en el portátil con un cuaderno abierto" loading="lazy" width="760" height="506">
+      <h3>Hiciste la inmersión y quieres rehacerla en casa</h3>
+      <p>Los kits y los ejercicios están en el mismo lugar en que estaban en el salón. Rehaces a tu ritmo, sin buscar lo que instalaste cada día.</p>
+      <p class="usa">Usa: <b>los 15 kits</b></p></article>
+    <article class="pub"><img class="quem-img" src="../assets/quem-turma.jpg" alt="Instructor entrega pendrives a una fila de portátiles iguales en una sala de capacitación" loading="lazy" width="760" height="506">
+      <h3>Enseñas a un grupo</h3>
+      <p>Diez personas con la misma máquina, de la misma manera. La caja puede ir incluso en un pendrive, para que el grupo no dependa del internet de la sala para instalar.</p>
+      <p class="usa">Usa: <b>la caja entera y la revisión</b></p></article>
+  </div>
+</div></section>
+
+<section id="passos"><div class="wrap">
+  <figure class="largo topo-sec"><img src="../assets/banner-grade-es.jpg" alt="La caja del chat al agente: qué es Docker, qué trae dentro, portátil o VPS, tus logins y claves, qué queda fuera, cómo empezar" loading="lazy" width="1400" height="788"></figure>
+  <hr class="risco">
+  <p class="kicker">Cómo funciona</p>
+  <h2>De la máquina vacía al agente en el aire, en 5 pasos</h2>
+  <p class="sub">Tú haces los pasos 1, 3 y 5. Tu IA y la caja hacen el resto.</p>
+  <div class="passos">
+    <article class="passo">
+      <header><span class="n">1</span><h3>Prepara la máquina</h3></header>
+      <div class="quem"><span class="tag">Tú</span><p>En el portátil, instalas Docker Desktop (el programa que ejecuta las cajas) y Claude Code o Codex (el agente que va a montar la caja por ti), cada uno descargado de su propio sitio. En una VPS, alquilas el servidor, abres su terminal con el botón Console del panel del proveedor e instalas allí Claude Code o Codex.</p></div>
+      <p class="porque"><span>Por qué</span>Docker y el agente son las únicas cosas que van directamente en la máquina. Todo lo demás queda dentro de la caja.</p>
+    </article>
+    <article class="passo">
+      <header><span class="n">2</span><h3>Tu IA sube la caja</h3></header>
+      <div class="quem"><span class="tag ia">La IA</span><p>Lee el proyecto, confirma que Docker está ahí y ejecuta los comandos de arranque, deteniéndose antes de cualquier cosa que gaste dinero.</p></div>
+      <div class="quem"><span class="tag vigia">La caja</span><p>La primera vez, copia los 15 kits a la carpeta de proyectos, que queda en tu computador.</p></div>
+      <p class="porque"><span>Por qué</span>No escribes ningún comando, y tus archivos quedan fuera de la caja: borrar la caja no borra tu trabajo.</p>
+    </article>
+    <article class="passo">
+      <header><span class="n">3</span><h3>Entra con tu suscripción</h3></header>
+      <div class="quem"><span class="tag">Tú</span><p>Entras a Claude Code o a Codex con un código de dispositivo: la caja muestra un enlace y un código, y tú los abres en el celular o en el navegador.</p></div>
+      <div class="quem"><span class="tag vigia">La caja</span><p>Guarda el login en una carpeta solo tuya. Sigue valiendo cuando la caja se reinicia.</p></div>
+      <p class="porque"><span>Por qué</span>Cada persona paga su propia suscripción, y el login funciona hasta en un VPS sin navegador.</p>
+    </article>
+    <article class="passo">
+      <header><span class="n">4</span><h3>La revisión dice qué falta</h3></header>
+      <div class="quem"><span class="tag vigia">La caja</span><p>La verificación revisa pieza por pieza y responde OK o FALTA, sin mostrar ninguna clave. Funciona dentro y fuera de la caja.</p></div>
+      <p class="porque"><span>Por qué</span>Sabes qué está listo antes de abrir un ejercicio, y no en la mitad de él.</p>
+    </article>
+    <article class="passo">
+      <header><span class="n">5</span><h3>Enciende lo que quieras dejar en el aire</h3></header>
+      <div class="quem"><span class="tag">Tú</span><p>Eliges qué servicios quedan encendidos: solo el terminal, o también la cola en Telegram, la agenda y la atención en el navegador.</p></div>
+      <p class="porque"><span>Por qué</span>Cada servicio usa memoria y algunos piden una cuenta tuya. Enciende solo lo que vas a usar.</p>
+    </article>
+  </div>
+</div></section>
+
+<section id="jeitos"><div class="wrap">
+  <p class="kicker">Qué trae la caja</p>
+  <h2>Cuatro partes dentro de la misma caja</h2>
+  <p class="sub">Cada parte con su flujo animado. La tabla al final dice qué viene listo y qué es tuyo.</p>
+  <div class="jeitos-l">
+    <article class="jeito-l">
+      <div class="jl-diag">
+<div class="diag" data-diag>
+<div class="ctl"><span data-rot>Los agentes</span><button type="button" data-btn>Pausar</button></div>
+<svg viewBox="0 0 360 440" role="img" aria-label="Diagrama del login: abres el terminal de la caja, pides el login, abres el enlace en el celular con el código, y el login queda guardado">
+<line class="lnk" x1="30" y1="76" x2="30" y2="374"/>
+<text class="lb" x="46" y="210">sin navegador en la caja</text>
+<g class="nd" data-dwell="900" transform="translate(30,20)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">1 · Abres el taller</text><text class="s" x="16" y="43">el terminal de la caja</text></g>
+<g class="nd" data-dwell="1000" transform="translate(30,124)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">2 · Pides el login</text><text class="s" x="16" y="43">aparecen un enlace y un código</text></g>
+<g class="nd wait" data-dwell="2400" data-checks="esperándote|esperándote|login hecho ✓" data-pref="código:" transform="translate(30,240)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">3 · Abres en el celular</text><text class="s" x="16" y="43">y escribes el código en tu cuenta</text></g>
+<g class="nd" data-dwell="1400" transform="translate(30,346)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">4 · Login guardado</text><text class="s" x="16" y="43">vale después de reiniciar</text></g>
+<text class="ping" x="180" y="430" text-anchor="middle" data-ping></text>
+<circle class="ring" r="20"/><circle class="tok" r="9"/>
+</svg>
+</div>
+      </div>
+      <div class="jl-txt">
+      <p class="num">Parte 1</p>
+      <h3>Los agentes: Claude Code y Codex</h3>
+      <p class="bom">Para pedir en tu idioma y que la IA lo haga en el computador.</p>
+      <p>Claude Code y Codex son IAs que leen y escriben archivos y ejecutan programas, siempre pidiendo permiso. La caja trae los dos instalados (Claude Code con el instalador oficial), sin ningún login. Tú entras con tu suscripción a Claude o a ChatGPT.</p>
+      <p class="analogia"><b>Como en el día a día:</b> un auto entregado con el tanque lleno y sin llave. La llave es tuya, y es ella la que enciende el motor.</p>
+      <ul class="chips"><li>Claude Code</li><li>Codex</li><li>login por código</li><li>sobrevive a reinicios</li></ul>
+      <p class="origem">Junto vienen las herramientas de base: Debian 13 (el sistema de la caja), Node 22 y Python 3 (para ejecutar los kits), Git y GitHub CLI (para descargar y guardar proyectos), ffmpeg (editor de video) y sqlite3 (base de datos pequeña).</p>
+      </div>
+    </article>
+    <article class="jeito-l">
+      <div class="jl-diag">
+<div class="diag" data-diag>
+<div class="ctl"><span data-rot>Los 15 kits</span><button type="button" data-btn>Pausar</button></div>
+<svg viewBox="0 0 360 440" role="img" aria-label="Diagrama de los kits: la caja enciende por primera vez, copia los 15 kits a tu carpeta, abres un kit, y lo que cambias queda en tu carpeta">
+<line class="lnk" x1="30" y1="76" x2="30" y2="374"/>
+<text class="lb" x="46" y="104">solo la primera vez</text>
+<g class="nd" data-dwell="900" transform="translate(30,20)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">1 · La caja enciende</text><text class="s" x="16" y="43">por primera vez</text></g>
+<g class="nd" data-dwell="1300" transform="translate(30,124)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">2 · Copia los 15 kits</text><text class="s" x="16" y="43">a tu carpeta de proyectos</text></g>
+<g class="nd" data-dwell="1100" transform="translate(30,240)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">3 · Abres un kit</text><text class="s" x="16" y="43">el Jarvis, la cola, la atención…</text></g>
+<g class="nd" data-dwell="1400" transform="translate(30,346)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">4 · Lo que cambias queda</text><text class="s" x="16" y="43">en tu carpeta, fuera de la caja</text></g>
+<text class="ping" x="180" y="430" text-anchor="middle" data-ping></text>
+<circle class="ring" r="20"/><circle class="tok" r="9"/>
+</svg>
+</div>
+      </div>
+      <div class="jl-txt">
+      <p class="num">Parte 2</p>
+      <h3>Los 15 kits de la inmersión</h3>
+      <p class="bom">Para que cada ejercicio ya tenga el proyecto en su lugar.</p>
+      <p>Son los proyectos que usan los tres días: la cola casera con los ejercicios, el Jarvis de ejemplo con 9 pruebas, el bot de cola en Telegram ya compilado (con los motores de video que invoca), el molde de canal de nicho, la atención al cliente abierta en el navegador (WhatsApp es un paso aparte, fuera de la caja) y el agente con 5 candados de seguridad.</p>
+      <p>También vienen: site-que-vende, prospeccao-por-sinais, caixa-do-agente, audite-seu-claude, esforco-certo, agente-que-aprende y execucao-longa.</p>
+      <p class="analogia"><b>Como en el día a día:</b> el banco de taller armado antes de la clase. Cada herramienta está en su gancho, y tú llegas y empiezas.</p>
+      <ul class="chips"><li>15 proyectos</li><li>copiados la 1ª vez</li><li>quedan en tu carpeta</li></ul>
+      </div>
+    </article>
+    <article class="jeito-l">
+      <div class="jl-diag">
+<div class="diag" data-diag>
+<div class="ctl"><span data-rot>Video y voz</span><button type="button" data-btn>Pausar</button></div>
+<svg viewBox="0 0 360 440" role="img" aria-label="Diagrama de medios: entra un video, el habla se vuelve texto en el procesador, el agente escribe, salen la voz gratis o el avatar">
+<line class="lnk" x1="30" y1="76" x2="30" y2="374"/>
+<text class="lb" x="46" y="210">sin tarjeta de video</text>
+<g class="nd" data-dwell="900" transform="translate(30,20)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">1 · Entra un video</text><text class="s" x="16" y="43">un archivo tuyo o un enlace</text></g>
+<g class="nd wait" data-dwell="2200" data-checks="escuchando|escuchando|texto listo ✓" data-pref="Whisper:" transform="translate(30,124)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">2 · El habla se vuelve texto</text><text class="s" x="16" y="43">en el procesador de la caja</text></g>
+<g class="nd" data-dwell="1100" transform="translate(30,240)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">3 · El agente escribe</text><text class="s" x="16" y="43">resumen, guion, subtítulo</text></g>
+<g class="nd" data-dwell="1400" transform="translate(30,346)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">4 · Voz o avatar</text><text class="s" x="16" y="43">voz gratis o tu HeyGen</text></g>
+<text class="ping" x="180" y="430" text-anchor="middle" data-ping></text>
+<circle class="ring" r="20"/><circle class="tok" r="9"/>
+</svg>
+</div>
+      </div>
+      <div class="jl-txt">
+      <p class="num">Parte 3</p>
+      <h3>Transcripción, video y voz</h3>
+      <p class="bom">Para convertir video en texto y texto en voz, sin tarjeta de video.</p>
+      <p>Whisper (programa que convierte el habla en texto) viene con el modelo pequeño ya adentro y funciona en el procesador. yt-dlp descarga videos de sitios web. Para la voz, edge-tts da una voz gratis; para el avatar, viene la herramienta oficial de HeyGen, que entra con tu suscripción a HeyGen o con una clave tuya.</p>
+      <p>Hay espacios listos, todos opcionales, para claves de OpenRouter (el cerebro del Jarvis), HeyGen, Agnes (imágenes), Kie (imagen y video de varios generadores en un solo lugar), ElevenLabs (voz) y Groq (transcripción rápida). Cada una cobra a la cuenta de quien la pone.</p>
+      <p class="analogia"><b>Como en el día a día:</b> el enchufe ya instalado en la pared. El aparato y la cuenta de luz son tuyos; solo lo enciendes cuando lo necesites.</p>
+      <ul class="chips"><li>Whisper en el procesador</li><li>voz gratis</li><li>claves opcionales</li></ul>
+      </div>
+    </article>
+    <article class="jeito-l">
+      <div class="jl-diag">
+<div class="diag" data-diag>
+<div class="ctl"><span data-rot>Los servicios</span><button type="button" data-btn>Pausar</button></div>
+<svg viewBox="0 0 360 440" role="img" aria-label="Diagrama de los servicios: eliges el servicio, la caja sube, si la máquina se reinicia él vuelve solo, y sigue en el aire 24 horas">
+<line class="lnk" x1="30" y1="76" x2="30" y2="374"/>
+<text class="lb" x="46" y="104">tú eliges cuáles</text>
+<g class="nd" data-dwell="900" transform="translate(30,20)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">1 · Enciendes un servicio</text><text class="s" x="16" y="43">cola, agenda o atención</text></g>
+<g class="nd" data-dwell="1100" transform="translate(30,124)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">2 · La caja sube</text><text class="s" x="16" y="43">con tope de memoria</text></g>
+<g class="nd wait" data-dwell="2200" data-checks="volviendo|volviendo|de nuevo en el aire ✓" data-pref="reinicio:" transform="translate(30,240)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">3 · La máquina se reinicia</text><text class="s" x="16" y="43">el servicio vuelve solo</text></g>
+<g class="nd" data-dwell="1400" transform="translate(30,346)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">4 · Sigue en el aire</text><text class="s" x="16" y="43">hasta que lo apagues</text></g>
+<text class="ping" x="180" y="430" text-anchor="middle" data-ping></text>
+<circle class="ring" r="20"/><circle class="tok" r="9"/>
+</svg>
+</div>
+      </div>
+      <div class="jl-txt">
+      <p class="num">Parte 4</p>
+      <h3>Los servicios que quedan en el aire</h3>
+      <p class="bom">Para que tu agente trabaje sin ti delante.</p>
+      <p>Son cuatro: el taller (el terminal donde trabajas), la cola (el inemaccbot funcionando 24 horas y atendiendo por Telegram), la agenda (las tareas del canal, que corren solas a la hora) y el atende (la atención, abierta en el navegador). El taller es la base; los otros tres los enciendes cuando quieras.</p>
+      <p class="analogia"><b>Como en el día a día:</b> las luces de una casa en el mismo tablero eléctrico. Cada interruptor enciende una habitación, y tú prendes solo las que vas a usar.</p>
+      <ul class="chips"><li>taller</li><li>cola</li><li>agenda</li><li>atende</li></ul>
+      </div>
+    </article>
+  </div>
+
+  <p class="kicker-s">Qué viene listo y qué es tuyo</p>
+  <div class="tabela-wrap">
+  <table class="tabela">
+    <thead><tr><th>Pieza</th><th>Para qué sirve</th><th>En la caja</th><th>Qué es tuyo</th></tr></thead>
+    <tbody>
+      <tr><th data-l="Pieza">Claude Code y Codex</th><td data-l="Para qué sirve">los agentes que hacen el trabajo</td><td data-l="En la caja">instalados, sin login</td><td data-l="Qué es tuyo">la suscripción a Claude o a ChatGPT</td></tr>
+      <tr><th data-l="Pieza">15 kits</th><td data-l="Para qué sirve">los proyectos de los ejercicios</td><td data-l="En la caja">copiados a tu carpeta</td><td data-l="Qué es tuyo">lo que crees con ellos</td></tr>
+      <tr><th data-l="Pieza">Cola en Telegram</th><td data-l="Para qué sirve">pedirle al agente desde el celular</td><td data-l="En la caja">bot ya compilado</td><td data-l="Qué es tuyo">el token de tu bot</td></tr>
+      <tr><th data-l="Pieza">Transcripción</th><td data-l="Para qué sirve">el habla se vuelve texto</td><td data-l="En la caja">Whisper con modelo pequeño</td><td data-l="Qué es tuyo">nada; la clave de Groq es opcional</td></tr>
+      <tr><th data-l="Pieza">Voz y avatar</th><td data-l="Para qué sirve">narrar y generar video</td><td data-l="En la caja">voz gratis y herramienta de HeyGen</td><td data-l="Qué es tuyo">la cuenta de HeyGen o ElevenLabs, si quieres</td></tr>
+      <tr><th data-l="Pieza">GitHub</th><td data-l="Para qué sirve">guardar y descargar proyectos</td><td data-l="En la caja">Git y GitHub CLI</td><td data-l="Qué es tuyo">tu cuenta de GitHub</td></tr>
+      <tr><th data-l="Pieza">Verificación</th><td data-l="Para qué sirve">decir qué está listo</td><td data-l="En la caja">el comando de verificación</td><td data-l="Lo que es tuyo">nada</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div></section>
+
+<section id="importantes"><div class="wrap">
+  <p class="kicker">Preguntas importantes</p>
+  <h2>Cuatro preguntas antes de instalar</h2>
+
+  <div class="questao" id="saber-docker">
+  <h3 class="q-tit"><span>1</span>¿Necesito saber Docker?</h3>
+  <p class="sub">No. El agente (Claude Code o Codex instalado en tu computadora, no el chat del navegador) ejecuta los comandos, explica lo que hizo y se detiene antes de gastar.</p>
+  <div class="duas">
+    <div class="bloco">
+      <h3>Lo que haces tú</h3>
+      <p>Instalas Docker Desktop como cualquier programa y pegas el pedido de esta página en tu IA.</p>
+    </div>
+    <div class="bloco">
+      <h3>Lo que hace la IA</h3>
+      <p>Sube la caja, ejecuta la revisión y muestra el resultado, pieza por pieza.</p>
+    </div>
+  </div>
+  <p class="analogia"><b>Como en el día a día:</b> el microondas. No necesitas saber cómo calienta; solo eliges el tiempo y aprietas el botón.</p>
+  </div>
+
+  <div class="questao" id="vps-barata">
+  <h3 class="q-tit"><span>2</span>¿Funciona en un VPS barato?</h3>
+  <p class="sub">Funciona en un VPS de 2 GB de memoria, con el tope de memoria de la caja ajustado para que quepa. La transcripción con Whisper pide más holgura.</p>
+  <div class="duas">
+    <div class="bloco">
+      <h3>El tope ajustable</h3>
+      <p>La caja sube con un límite de memoria y de procesador, para no tumbar la máquina. Tú bajas o subes ese límite según el VPS.</p>
+    </div>
+    <div class="bloco">
+      <h3>Nada abierto a internet</h3>
+      <p>En la VPS, Telegram funciona sin abrir ningún puerto. La atención en el navegador se abre solo para ti, mediante un túnel que configura tu IA (el paso está en el README) o mediante Tailscale (una red privada entre tus dispositivos).</p>
+    </div>
+  </div>
+  <p class="analogia"><b>Como en el día a día:</b> un apartamento pequeño. Cabe todo, siempre que no enciendas el horno y la ducha eléctrica al mismo tiempo.</p>
+  </div>
+
+  <div class="questao" id="seguro">
+  <h3 class="q-tit"><span>3</span>¿Mis claves y logins están seguros?</h3>
+  <p class="sub">Quedan solo contigo: en un archivo de configuración y en carpetas guardadas en tu computador o en tu VPS, nunca dentro de la caja que se distribuye.</p>
+  <div class="duas">
+    <div class="bloco">
+      <h3>Dónde queda cada cosa</h3>
+      <ul class="lista sim">
+        <li><div><strong>Logins de los agentes, de GitHub y de HeyGen</strong><span>en carpetas privadas, que siguen después de reiniciar.</span></div></li>
+        <li><div><strong>Claves de API</strong><span>en un archivo de configuración tuyo, que nunca va a la imagen.</span></div></li>
+      </ul>
+    </div>
+    <div class="bloco">
+      <h3>Lo que la caja no hace</h3>
+      <p>La revisión dice OK o FALTA para cada clave, sin mostrar el valor. Y el pedido de esta página le ordena a la IA no poner ninguna clave en un archivo sin preguntar.</p>
+    </div>
+  </div>
+  <p class="analogia"><b>Como en el día a día:</b> la caja fuerte del hotel. La habitación es igual para todos los huéspedes; la clave de la caja fuerte es solo tuya.</p>
+  </div>
+
+  <div class="questao" id="a-mao">
+  <h3 class="q-tit"><span>4</span>¿Y si prefiero instalar a mano?</h3>
+  <p class="sub">Puedes. El repositorio trae un paso a paso manual, pieza por pieza, con y sin Docker.</p>
+  <div class="duas">
+    <div class="bloco">
+      <h3>Con la caja</h3>
+      <p>Todo junto, igual en cualquier máquina, y se borra sin dejar rastro.</p>
+    </div>
+    <div class="bloco">
+      <h3>A mano</h3>
+      <p>Tú eliges qué instalar y entiendes cada pieza. Está en el <a href="https://github.com/inematds/chat-agentes-docker/blob/main/PASSO-A-PASSO.md" target="_blank" rel="noopener">paso a paso manual</a> (en portugués).</p>
+    </div>
+  </div>
+  <p class="analogia"><b>Como en el día a día:</b> el mueble que ya viene armado o el que viene en caja con el manual. Los dos sirven; cambia cuánto tiempo quieres gastar.</p>
+  </div>
+</div></section>
+
+<section id="precisa"><div class="wrap">
+  <p class="kicker">Antes de instalar</p>
+  <h2>Lo que necesitas tener, y lo que la caja no trae</h2>
+  <div class="duas">
+    <div class="bloco">
+      <h3>Necesitas</h3>
+      <ul class="lista sim">
+        <li><div><strong>Docker Desktop o una VPS.</strong><span>En Windows, Mac o Linux; o un servidor alquilado con Docker.</span></div></li>
+        <li><div><strong>Claude Code o Codex instalado.</strong><span>Es el programa que lee el pedido y monta la caja, descargado del sitio de Anthropic o de OpenAI. El chat del navegador no hace eso.</span></div></li>
+        <li><div><strong>Tu suscripción a Claude o a ChatGPT.</strong><span>Es ella la que paga el pensamiento de los agentes.</span></div></li>
+        <li><div><strong>Una cuenta en GitHub.</strong><span>Para guardar y descargar proyectos.</span></div></li>
+        <li><div><strong>Para la cola: el token de un bot de Telegram.</strong><span>El token es la contraseña del bot. Creas el bot en BotFather (el robot oficial de Telegram que crea bots), con tu IA guiándote.</span></div></li>
+        <li><div><strong>Para la atención: un número de WhatsApp de prueba.</strong><span>Nunca el número de tu empresa.</span></div></li>
+      </ul>
+    </div>
+    <div class="bloco">
+      <h3>La caja no trae</h3>
+      <ul class="lista">
+        <li><div><strong>Ningún inicio de sesión ni clave.</strong><span>Las suscripciones, los tokens y las claves de API (las contraseñas que permiten a un programa usar un servicio de pago) son de cada persona, y cada clave cobra a la cuenta de quien la pone.</span></div></li>
+        <li><div><strong>Ollama.</strong><span>Un modelo de IA local es demasiado pesado para la caja; queda fuera a propósito.</span></div></li>
+        <li><div><strong>El navegador Chromium.</strong><span>Solo entra si lo pides (para usar el estudio de HeyGen desde el navegador).</span></div></li>
+        <li><div><strong>La cuenta en Clay.</strong><span>Herramienta de prospección usada solo en una de las estaciones prácticas (la B).</span></div></li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section id="comecar"><div class="wrap"><div class="col">
+  <p class="kicker">En la práctica</p>
+  <h2>Para empezar, pega este pedido en tu IA</h2>
+  <ol class="tres">
+    <li><p>Abre <a href="https://developers.openai.com/codex" target="_blank" rel="noopener">Codex</a> o <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a> (el programa instalado, no el chat del navegador) en la computadora o en la VPS donde va a vivir la caja.</p></li>
+    <li><p>Pega el pedido de abajo. La IA lee el proyecto, dice qué vas a necesitar y sube la caja.</p></li>
+    <li><p>Di que sí solo a lo que tenga sentido. Ninguna clave entra en un archivo sin tu respuesta.</p></li>
+  </ol>
+  <div class="pedido">
+    <div class="pedido-barra">
+      <p>El texto es para la IA. No necesitas entenderlo, solo copiarlo.</p>
+      <button class="btn" id="copiar" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span id="copiarTxt">Copiar el pedido</span></button>
+    </div>
+<pre id="pedidoTxt">Lee el proyecto https://github.com/inematds/chat-agentes-docker (empieza por el README). Revisa si mi computador (o mi VPS) tiene Docker.
+
+Dime en español sencillo qué voy a necesitar tener (suscripción, cuentas, tokens), sube la caja siguiendo el README y ejecuta imersao-checar dentro de ella. Muéstrame el resultado pieza por pieza.
+
+No pongas ninguna clave en un archivo sin preguntarme y detente antes de cualquier cosa que gaste dinero.</pre>
+  </div>
+  <span class="vh" id="aviso" role="status" aria-live="polite"></span>
+  <div class="cartoes3">
+    <div class="bloco"><h3>¿Quieres solo entender, sin instalar?</h3><p class="mut">Los flujos animados de arriba lo explican todo. No hay versión en línea: la caja funciona en tu propia máquina.</p></div>
+    <div class="bloco"><h3>¿Dónde descargar?</h3><p class="mut">No hay instalador. La caja está en el repositorio (la página donde queda el código del kit): <a href="https://github.com/inematds/chat-agentes-docker" target="_blank" rel="noopener">github.com/inematds/chat-agentes-docker</a>.</p></div>
+    <div class="bloco"><h3>¿Es técnico?</h3><p class="mut">Los comandos, los archivos y el proceso de principio a fin están en el <a href="https://github.com/inematds/chat-agentes-docker/blob/main/README.es.md#instalación-técnica" target="_blank" rel="noopener">README, en la instalación técnica</a>. El paso a paso manual, pieza por pieza, está en el <a href="https://github.com/inematds/chat-agentes-docker/blob/main/PASSO-A-PASSO.md" target="_blank" rel="noopener">PASSO-A-PASSO</a> (en portugués).</p></div>
+  </div>
+</div></div></section>
+
+<section id="video"><div class="wrap">
+  <p class="kicker">Video</p>
+  <h2>¿Prefieres ver?</h2>
+  <!-- VIDEO: entra o explicavideo do projeto quando publicado -->
+  <!-- PREVIA-VIDEO --><p class="sub">El video de esta caja está en producción y entra aquí en cuanto se publique.</p>
+  <figure class="largo m"><img src="../assets/hero.jpg" alt="Vista previa del video: la caja del chat al agente junto al portátil" loading="lazy" width="1100" height="734"></figure><!-- /PREVIA-VIDEO -->
+</div></section>
+
+<section id="prova"><div class="wrap">
+  <p class="kicker">Medido</p>
+  <h2>Lo que ya se midió</h2>
+    <div class="medidos" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin:18px 0">
+    <div class="bloco"><p style="font:800 2.2rem Sora,sans-serif;color:var(--amb,#FACC15);margin:0">2,1 GB</p><p>para llevar en un pendrive (3,9 GB una vez instalada).</p></div>
+    <div class="bloco"><p style="font:800 2.2rem Sora,sans-serif;color:var(--amb,#FACC15);margin:0">12 s</p><p>para transcribir 14 s de habla en portugués, solo con el procesador, sin tarjeta de video.</p></div>
+    <div class="bloco"><p style="font:800 2.2rem Sora,sans-serif;color:var(--amb,#FACC15);margin:0">1.691 de 1.694</p><p>pruebas pasan dentro de la caja, en los 4 kits que traen pruebas. Las 3 que fallan dependen de un proyecto que todavía no está en GitHub.</p></div>
+    <div class="bloco"><p style="font:800 2.2rem Sora,sans-serif;color:var(--amb,#FACC15);margin:0">4,5 min</p><p>para montar la caja desde cero en una computadora de prueba, sin contar la descarga. La verificación dio "Listo para la inmersión".</p></div>
+  </div>
+  <p class="sub">Medido el 07/12/2026 en una computadora Linux ARM (el mismo tipo de procesador que un Mac M). Windows y una VPS común aún están por probarse.</p>
+</div></section>
+
+<section id="perguntas"><div class="wrap"><div class="col">
+  <p class="kicker">Preguntas</p>
+  <h2>Preguntas antes de empezar</h2>
+  <div class="faq">
+    <details><summary>¿Cuesta algo?</summary><p>El kit es gratis y abierto. Lo que es tuyo sigue siendo tuyo: la suscripción a Claude o a ChatGPT, el VPS si alquilas uno, y las claves de API que quieras usar, cada una cobrando a tu cuenta.</p></details>
+    <details><summary>¿Necesito haber hecho la inmersión?</summary><p>No. Los kits traen los ejercicios, y puedes explorarlos uno por uno.</p></details>
+    <details><summary>¿Puedo usar solo Codex, o solo Claude Code?</summary><p>Puedes. Los dos vienen instalados, y tú entras solo al de la suscripción que tienes.</p></details>
+    <details><summary>¿Funciona sin internet?</summary><p>La caja se puede copiar en un pendrive, para instalar sin descargar nada. Pero los agentes piensan por internet: para usarlos, hay que estar conectado.</p></details>
+    <details><summary>¿Y si hay un problema?</summary><p>Ejecuta la revisión para ver qué falta. Si la caja se estropea, bórrala y súbela de nuevo: tus proyectos y logins quedan fuera de ella y vuelven a su lugar.</p></details>
+  </div>
+</div></div></section>
+
+<section class="fecho"><div class="wrap">
+  <h2>Y tú: ¿qué te separa todavía de tu primer agente?</h2>
+  <p>Ven a contarlo y a ver otros kits gratis en <a href="https://inema.club" target="_blank" rel="noopener">inema.club</a>, directo en internet.</p>
+  <div class="cta"><a class="btn" href="#comecar">Ir al pedido</a></div>
+</div></section>
+
+</main>
+
+<footer><div class="wrap">
+  <nav aria-label="Pie de página">
+    <span>Caja Del chat al agente · kit de INEMA</span>
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <a href="https://github.com/inematds/chat-agentes-docker" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+  <button class="tema" id="tema" type="button">Tema claro</button>
+</div></footer>
+<script>
+(function(){
+  /* tema: sale de arriba y va al pie */
+  var K='chat-agentes-docker-theme', b=document.body, t=document.getElementById('tema');
+  function rot(){ t.textContent = b.classList.contains('light') ? 'Tema oscuro' : 'Tema claro'; }
+  try{ if(localStorage.getItem(K)==='light') b.classList.add('light'); }catch(e){}
+  rot();
+  t.addEventListener('click',function(){
+    var l=b.classList.toggle('light'); rot();
+    try{ localStorage.setItem(K, l?'light':'dark'); }catch(e){}
+  });
+
+  /* copiar el pedido: copia directa primero (funciona con la página abierta como archivo), después el portapapeles */
+  var bt=document.getElementById('copiar'), lb=document.getElementById('copiarTxt'),
+      tx=document.getElementById('pedidoTxt'), av=document.getElementById('aviso'), orig=lb.textContent, timer;
+  function ok(){ lb.textContent='Copiado'; av.textContent='Pedido copiado.'; clearTimeout(timer);
+    timer=setTimeout(function(){ lb.textContent=orig; av.textContent=''; },2500); }
+  function falhou(){ lb.textContent='Selecciona el texto y cópialo'; var r=document.createRange(); r.selectNodeContents(tx);
+    var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); }
+  function direto(){
+    var a=document.createElement('textarea'); a.value=tx.textContent; a.setAttribute('readonly','');
+    a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select();
+    var feito=false; try{ feito=document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(a); return feito;
+  }
+  bt.addEventListener('click',function(){
+    if(direto()){ ok(); return; }
+    var resolvido=false;
+    function fim(f){ return function(){ if(!resolvido){ resolvido=true; f(); } }; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      try{ navigator.clipboard.writeText(tx.textContent).then(fim(ok), fim(falhou)); }catch(e){ fim(falhou)(); }
+      setTimeout(fim(falhou),1500);   /* si el navegador no responde, deja el texto seleccionado */
+    }else{ falhou(); }
+  });
+})();
+</script>
+<script>
+/* Diagramas: un único loop rAF, pausado fuera de la pantalla; movimiento reducido = estado final detenido. */
+(function(){
+  var reduz=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var MOVE=650, PAUSA_FIM=1600;
+  var LBL={pausar:'Pausar',repetir:'Repetir'};
+  var diags=[].slice.call(document.querySelectorAll('[data-diag]')).map(function(el){
+    var svg=el.querySelector('svg'),nds=[].slice.call(svg.querySelectorAll('.nd')),tok=svg.querySelector('.tok'),ring=svg.querySelector('.ring'),ping=svg.querySelector('[data-ping]'),btn=el.querySelector('[data-btn]');
+    var pts=nds.map(function(n){var m=/translate\(([\d.]+),([\d.]+)\)/.exec(n.getAttribute('transform'));return{x:+m[1],y:+m[2]+28,dw:+(n.getAttribute('data-dwell')||900),ck:(n.getAttribute('data-checks')||'').split('|').filter(Boolean),pref:n.getAttribute('data-pref')||''}});
+    var tl=[],acc=0;pts.forEach(function(p,i){if(i>0){tl.push({k:'m',a:i-1,b:i,t0:acc,t1:acc+MOVE});acc+=MOVE}tl.push({k:'d',i:i,t0:acc,t1:acc+p.dw});acc+=p.dw});
+    var d={el:el,nds:nds,tok:tok,ring:ring,ping:ping,btn:btn,pts:pts,tl:tl,total:acc+PAUSA_FIM,t:0,vis:false,play:!reduz,fim:false};
+    btn.onclick=function(){if(d.fim||reduz){d.t=0;d.fim=false;d.play=true}else d.play=!d.play;btn.textContent=d.play?LBL.pausar:LBL.repetir;if(reduz&&d.play)reduzFinal(d,true);kick()};
+    if(reduz){btn.textContent=LBL.repetir;reduzFinal(d)}else desenha(d,0);
+    return d});
+  function reduzFinal(d,toca){if(toca){d.play=true;return}var p=d.pts[d.pts.length-1];d.nds.forEach(function(n){n.classList.add('on')});d.tok.setAttribute('cx',p.x);d.tok.setAttribute('cy',p.y);d.ping.textContent='';d.play=false}
+  function ease(x){return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2}
+  function desenha(d,t){
+    var seg=null;for(var i=0;i<d.tl.length;i++){if(t>=d.tl[i].t0&&t<d.tl[i].t1){seg=d.tl[i];break}}
+    var x,y,ativo,txt='',anel=0;
+    if(!seg){var p=d.pts[d.pts.length-1];x=p.x;y=p.y;ativo=d.pts.length-1}
+    else if(seg.k==='m'){var a=d.pts[seg.a],b=d.pts[seg.b],f=ease((t-seg.t0)/(seg.t1-seg.t0));x=a.x;y=a.y+(b.y-a.y)*f;ativo=seg.a}
+    else{var q=d.pts[seg.i];x=q.x;y=q.y;ativo=seg.i;if(q.ck.length){var fr=(t-seg.t0)/(seg.t1-seg.t0),k=Math.min(q.ck.length-1,Math.floor(fr*q.ck.length));txt=q.pref+' '+q.ck[k];anel=(fr*q.ck.length)%1}}
+    d.nds.forEach(function(n,j){n.classList.toggle('on',j<=ativo)});
+    d.tok.setAttribute('cx',x);d.tok.setAttribute('cy',y);
+    d.ring.setAttribute('cx',x);d.ring.setAttribute('cy',y);d.ring.setAttribute('r',10+anel*22);d.ring.style.opacity=anel?(1-anel)*.8:0;
+    d.ping.textContent=txt;
+  }
+  var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){diags.forEach(function(d){if(d.el===e.target)d.vis=e.isIntersecting})});kick()},{threshold:.15}):null;
+  diags.forEach(function(d){if(io)io.observe(d.el);else d.vis=true});
+  var rodando=false,ult=0;
+  function kick(){if(!rodando&&diags.some(function(d){return d.vis&&d.play})){rodando=true;ult=performance.now();requestAnimationFrame(loop)}}
+  function loop(now){var dt=Math.min(64,now-ult);ult=now;var algum=false;
+    diags.forEach(function(d){if(!d.vis||!d.play)return;algum=true;d.t+=dt;if(d.t>=d.total){d.t=0}desenha(d,d.t)});
+    if(algum)requestAnimationFrame(loop);else rodando=false}
+  kick();
+})();
+</script>
+</body>
+</html>

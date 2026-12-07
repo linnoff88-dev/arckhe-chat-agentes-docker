@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# imersao-checar — confere a máquina para a imersão "Do chat ao agente".
+# Roda dentro da caixa e fora dela (Linux, Mac, WSL). Só lê: não instala, não chama API,
+# não mostra valor de chave. Sai 0 se não faltar nada obrigatório.
+#
+# Uso: imersao-checar [--sem-login] [--pasta ~/projetos]
+set -uo pipefail
+
+SEM_LOGIN=0
+PASTA="${HOME}/projetos"
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --sem-login) SEM_LOGIN=1 ;;
+    --pasta) PASTA="$2"; shift ;;
+    -h|--help) sed -n 2,7p "$0"; exit 0 ;;
+    *) echo "opção desconhecida: $1" >&2; exit 2 ;;
+  esac
+  shift
+done
+
+FALTAS=0
+if [ -t 1 ]; then V=$'\033[32m'; R=$'\033[31m'; A=$'\033[33m'; F=$'\033[0m'; else V=; R=; A=; F=; fi
+ok()    { printf '  %sOK%s    %s\n' "$V" "$F" "$1"; }
+falta() { printf '  %sFALTA%s %s\n' "$R" "$F" "$1"; FALTAS=$((FALTAS+1)); }
+opc()   { printf '  %s--%s    %s\n' "$A" "$F" "$1"; }
+versao() { "$@" 2>/dev/null | head -1; }
+
+echo "Ferramentas (dia 1)"
+for c in git gh node npm python3 ffmpeg sqlite3 bash curl; do
+  if command -v "$c" >/dev/null 2>&1; then ok "$c"; else falta "$c"; fi
+done
+if command -v node >/dev/null 2>&1 && node -v | grep -qE '^v(2[2-9]|[3-9][0-9])'; then
+  ok "node 22+ ($(node -v))"
+else
+  falta "node 22 ou maior (o inemaccbot exige)"
+fi
+if python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3,10) else 1)' 2>/dev/null; then
+  ok "python 3.10+ ($(python3 --version 2>&1))"
+else
+  falta "python 3.10 ou maior"
+fi
+
+echo "Agente (pelo menos um, logado pela assinatura)"
+tem_agente=0
+if command -v claude >/dev/null 2>&1; then
+  ok "claude $(versao claude --version)"
+  if [ "$SEM_LOGIN" = 1 ]; then opc "login do claude não conferido (--sem-login)"
+  elif claude auth status 2>/dev/null | grep -q '"loggedIn": *true'; then ok "claude logado"; tem_agente=1
+  else opc "claude sem login — rode: claude"; fi
+else opc "claude não instalado"; fi
+if command -v codex >/dev/null 2>&1; then
+  ok "codex $(versao codex --version)"
+  if [ "$SEM_LOGIN" = 1 ]; then opc "login do codex não conferido (--sem-login)"
+  elif codex login status 2>&1 | grep -qi 'logged in'; then ok "codex logado"; tem_agente=1
+  else opc "codex sem login — rode: codex login --device-auth"; fi
+else opc "codex não instalado"; fi
+if [ "$SEM_LOGIN" = 0 ] && [ "$tem_agente" = 0 ]; then falta "nenhum agente logado (claude ou codex)"; fi
+if [ "$SEM_LOGIN" = 0 ]; then
+  if gh auth status >/dev/null 2>&1; then ok "gh logado"; else opc "gh sem login — rode: gh auth login"; fi
+fi
+
+echo "Kits dos 3 dias em $PASTA"
+for r in jornada-agentes intelecto inemaccbot promoavatar promoavatar3 musicavideo finviral atende-leads \
+         agente-blindado site-que-vende prospeccao-por-sinais caixa-do-agente audite-seu-claude \
+         esforco-certo agente-que-aprende execucao-longa; do
+  if [ -d "$PASTA/$r/.git" ]; then ok "$r"; else falta "$r — git clone https://github.com/inematds/$r.git"; fi
+done
+if [ -f "$PASTA/inemaccbot/dist/index.js" ]; then ok "inemaccbot compilado"
+elif [ -d "$PASTA/inemaccbot" ]; then falta "inemaccbot sem build — npm ci && npm run build"; fi
+
+echo "Transcrição (dia 2)"
+if python3 -c 'import faster_whisper' 2>/dev/null; then ok "faster-whisper"
+elif python3 -c 'import whisper' 2>/dev/null; then ok "openai-whisper"
+else falta "whisper — pip install faster-whisper"; fi
+if command -v yt-dlp >/dev/null 2>&1; then ok "yt-dlp"; else opc "yt-dlp (para baixar o vídeo de referência)"; fi
+
+echo "Opcionais (vídeo, voz, avatar) — só presença, nunca o valor"
+if command -v heygen >/dev/null 2>&1; then ok "heygen CLI $(versao heygen --version)"; else opc "heygen CLI"; fi
+if command -v edge-tts >/dev/null 2>&1; then ok "edge-tts (voz grátis)"; else opc "edge-tts"; fi
+for k in OPENROUTER_API_KEY HEYGEN_API_KEY AGNES_API_KEY KIE_API_KEY ELEVENLABS_API_KEY GROQ_API_KEY; do
+  if [ -n "${!k:-}" ]; then ok "$k configurada"; else opc "$k não configurada"; fi
+done
+if command -v ollama >/dev/null 2>&1; then ok "ollama (cérebro local)"; else opc "ollama (opcional; fora da caixa)"; fi
+
+echo
+if [ "$FALTAS" = 0 ]; then
+  echo "Pronto para a imersão."
+else
+  echo "Faltam $FALTAS itens obrigatórios (linhas FALTA acima)."
+fi
+[ "$FALTAS" = 0 ]

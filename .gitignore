@@ -1,0 +1,8 @@
+.env
+.env.*
+!env.exemplo
+projetos/*
+!projetos/.gitkeep
+*.tar
+*.tar.gz
+__pycache__/
