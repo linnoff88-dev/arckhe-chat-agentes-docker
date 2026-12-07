@@ -7,8 +7,8 @@
 ## Qué es
 
 Un Docker que trae listo todo lo que la inmersión presencial **Do chat ao agente** (11 al 13/12/2026, Refúgio INEMA,
-Canela) usa en los 3 días: Claude Code y Codex, Git, Node 22, Python, Whisper para transcribir, y 15 kits ya descargados
-(Jarvis, el bot de cola inemaccbot, atende-leads, Agente Blindado y los kits de harness). Funciona en el portátil o en una
+Canela) usa en los 3 días: Claude Code y Codex, Git, Node 22, Python, Whisper para transcribir, y 13 kits ya descargados
+(Jarvis, el bot de cola inemaccbot, atende-leads, Agente Blindado y los kits de harness), más los 3 motores de video que usa el bot. Funciona en el portátil o en una
 VPS (servidor alquilado) encendida las 24 horas. La caja trae las herramientas; el inicio de sesión de tu suscripción, los tokens de Telegram
 y las claves de API siguen siendo tuyos.
 

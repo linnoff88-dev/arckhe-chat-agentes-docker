@@ -7,8 +7,8 @@
 ## What it is
 
 A Docker image that comes ready with everything the in-person immersion **From chat to agent** (11–13/12/2026, Refúgio INEMA,
-Canela) uses across the 3 days: Claude Code and Codex, Git, Node 22, Python, Whisper for transcription, and 15 kits already downloaded
-(Jarvis, the inemaccbot queue bot, atende-leads, Agente Blindado and the harness kits). It runs on your laptop or on a
+Canela) uses across the 3 days: Claude Code and Codex, Git, Node 22, Python, Whisper for transcription, and 13 kits already downloaded
+(Jarvis, the inemaccbot queue bot, atende-leads, Agente Blindado and the harness kits), plus the 3 video engines the bot calls. It runs on your laptop or on a
 VPS (rented server) running 24 hours a day. The box brings the tools; your subscription login, Telegram tokens
 and API keys remain yours.
 
