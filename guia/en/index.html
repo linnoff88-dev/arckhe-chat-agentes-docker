@@ -1,20 +1,21 @@
 <!DOCTYPE html>
 <!--
   Guide (EN) for the "From chat to agent" workshop Box (Docker with everything the workshop uses). Versions: PT (../), es/.
-  Guide pattern v2 (reference: inematds/espera-sem-voce and inematds/inemaccbot/guia/docker).
+  Guide pattern v2 (reference: linnoff88-dev/espera-sem-voce and linnoff88-dev/inemaccbot/guia/docker).
 -->
 <html lang="en">
 <head>
+<link rel="icon" href="/capa/favicon.ico" type="image/x-icon">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Install the whole From chat to agent workshop: agents and 13 kits ready in Docker</title>
-<meta name="description" content="Free INEMA kit. You install, on your laptop or a VPS, a Docker box with Claude Code, Codex, the 13 kits of the From chat to agent workshop, transcription, voice and the Telegram queue already set up, and you only sign in with your own subscription.">
+<meta name="description" content="Free ARCKHÉ AI kit. You install, on your laptop or a VPS, a Docker box with Claude Code, Codex, the 13 kits of the From chat to agent workshop, transcription, voice and the Telegram queue already set up, and you only sign in with your own subscription.">
 <meta property="og:title" content="Install the whole From chat to agent workshop: agents and 13 kits ready in Docker">
-<meta property="og:description" content="Everything the workshop uses, in one box, on a laptop or a VPS. Free kit at inema.club, right on the web.">
-<meta property="og:image" content="https://inematds.github.io/chat-agentes-docker/guia/assets/banner-en.jpg">
-<link rel="alternate" hreflang="en" href="https://inematds.github.io/chat-agentes-docker/guia/">
-<link rel="alternate" hreflang="en" href="https://inematds.github.io/chat-agentes-docker/guia/en/">
-<link rel="alternate" hreflang="es" href="https://inematds.github.io/chat-agentes-docker/guia/es/">
+<meta property="og:description" content="Everything the workshop uses, in one box, on a laptop or a VPS. Free kit at arckhe, right on the web.">
+<meta property="og:image" content="https://linnoff88-dev.github.io/arckhe-chat-agentes-docker/guia/assets/banner-en.jpg">
+<link rel="alternate" hreflang="en" href="https://linnoff88-dev.github.io/arckhe-chat-agentes-docker/guia/">
+<link rel="alternate" hreflang="en" href="https://linnoff88-dev.github.io/arckhe-chat-agentes-docker/guia/en/">
+<link rel="alternate" hreflang="es" href="https://linnoff88-dev.github.io/arckhe-chat-agentes-docker/guia/es/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -22,19 +23,19 @@
   :root{
     --bg:#0c0c10; --bg2:#14141b; --card:#16161e; --line:#272730; --dash:#4b4b5a;
     --txt:#e9e9ee; --mut:#9a9aa6;
-    --fill:#FACC15; --tinta:#1a1206;      /* amarelo como preenchimento + letra sobre ele */
-    --amb-t:#FACC15;                      /* amarelo como letra: só no escuro */
-    --link:#FACC15; --foco:#FACC15;
-    --dica:#16161e; --dica-b:#FACC15;
-    --sky:#38bdf8; --pro:#cbd5e1;
+    --fill:#6C67BD; --tinta:#0a0a14;      /* amarelo como preenchimento + letra sobre ele */
+    --amb-t:#6C67BD;                      /* amarelo como letra: só no escuro */
+    --link:#6C67BD; --foco:#6C67BD;
+    --dica:#16161e; --dica-b:#6C67BD;
+    --sky:#697B93; --pro:#cbd5e1;
     color-scheme:dark;
   }
   body.light{
     --bg:#f6f7f9; --bg2:#eceef2; --card:#ffffff; --line:#e1e3ea; --dash:#b4b7c4;
     --txt:#1a1a22; --mut:#5b5b68;
-    --amb-t:#1a1a22; --link:#854d0e; --foco:#1a1a22;
-    --dica:#FEF9C3; --dica-b:#EAB308;
-    --sky:#0369a1; --pro:#b45309;
+    --amb-t:#1a1a22; --link:#6C67BD; --foco:#1a1a22;
+    --dica:#6C67BD; --dica-b:#6C67BD;
+    --sky:#697B93; --pro:#b45309;
     color-scheme:light;
   }
   *{box-sizing:border-box}
@@ -44,7 +45,7 @@
   h1,h2,h3{font-family:Sora,system-ui,sans-serif;margin:0;line-height:1.12;letter-spacing:-.02em}
   p{margin:0}
   a{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
-  body.light a{text-decoration-color:#FACC15;text-decoration-thickness:3px}
+  body.light a{text-decoration-color:#6C67BD;text-decoration-thickness:3px}
   :focus-visible{outline:2px solid var(--foco);outline-offset:3px;border-radius:4px}
   svg{flex:none}
   .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
@@ -56,7 +57,7 @@
   .topo .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
   .topo a{text-decoration:none;font:600 .875rem Sora,sans-serif}
   .marca{display:inline-flex;align-items:center;gap:7px}
-  .marca .inema{color:var(--sky)} .marca .pro{color:var(--pro)} .marca .sep{color:var(--mut);opacity:.6}
+  .marca .arckhe{color:var(--sky)} .marca .pro{color:var(--pro)} .marca .sep{color:var(--mut);opacity:.6}
   .lang{display:inline-flex;gap:2px}
   .lang a{color:var(--mut);padding:.35em .55em;border-radius:6px}
   .lang a.on{color:var(--txt);background:var(--bg2)}
@@ -65,11 +66,11 @@
   .hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:48px;align-items:center;padding-top:40px;padding-bottom:56px}
   .hero h1{letter-spacing:-.03em}
   .nome{display:inline-block;font:800 .9375rem/1.2 Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--amb-t);margin-bottom:14px}
-  body.light .nome{background:linear-gradient(transparent 55%,#FACC15 55%);padding:0 .25em}
+  body.light .nome{background:linear-gradient(transparent 55%,#6C67BD 55%);padding:0 .25em}
   .manchete{display:block;font-size:clamp(2.3rem,5.2vw,3.6rem);font-weight:800;line-height:1.04}
   .manchete .l{display:block;text-wrap:balance}
   .manchete em{font-style:normal;color:var(--amb-t)}
-  body.light .manchete em{background:linear-gradient(transparent 62%,#FACC15 62%)}
+  body.light .manchete em{background:linear-gradient(transparent 62%,#6C67BD 62%)}
   .lead{font-size:clamp(1.09rem,1.5vw,1.22rem);line-height:1.55;margin-top:18px;max-width:33em}
   .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:.55em;min-height:50px;padding:.7em 1.3em;border-radius:10px;border:1px solid var(--fill);background:var(--fill);color:var(--tinta);font:800 1rem Sora,sans-serif;text-decoration:none;cursor:pointer}
@@ -162,7 +163,7 @@
   footer .wrap{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between}
   footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
   footer a{color:var(--mut)}
-  footer a.inema{color:var(--sky)}
+  footer a.arckhe{color:var(--sky)}
   .tema{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:10px;min-height:40px;padding:.4em .9em;font:600 .875rem Sora,sans-serif;cursor:pointer}
 
   @media (max-width:900px){
@@ -199,7 +200,7 @@
   .marcao{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin-bottom:16px}
   .marcao .vigia{font:800 clamp(2rem,4.4vw,2.9rem)/1 Sora,sans-serif;letter-spacing:-.01em;text-transform:uppercase;color:var(--azul)}
   .marcao .esp{font:800 clamp(1.1rem,2vw,1.35rem)/1.1 Sora,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--amb-t)}
-  body.light .marcao .esp{background:linear-gradient(transparent 55%,#FACC15 55%);padding:0 .2em}
+  body.light .marcao .esp{background:linear-gradient(transparent 55%,#6C67BD 55%);padding:0 .2em}
   .manchete{font-size:clamp(2.1rem,4.6vw,3.2rem)}
   .banner{margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.35)}
   .banner img,.largo img,.pub img{display:block;width:100%;height:auto}
@@ -281,12 +282,12 @@
   .lnk{stroke:var(--mut);stroke-width:2;opacity:.45;stroke-dasharray:3 5}
   .lb{font:600 11.5px Sora,sans-serif;fill:var(--mut)}
   .ping{font:700 12px Sora,sans-serif;fill:var(--amb)}
-  body.light .ping{fill:#854d0e}
-  .tok{fill:var(--amb)} body.light .tok{fill:#EAB308}
+  body.light .ping{fill:#6C67BD}
+  .tok{fill:var(--amb)} body.light .tok{fill:#6C67BD}
   .ring{fill:none;stroke:var(--amb);stroke-width:2;opacity:0}
   .falha{font:600 11.5px Sora,sans-serif;fill:var(--bad)}  /* v2.2: duas imagens à direita no topo (banner ao lado do título, hero ao lado do botão) */
-  :root{--amb:#FACC15;--bad:#F0918A;--nd:#1b1b24;--ndon:#2a2410}
-  body.light{--amb:#a16207;--bad:#A83426;--nd:#ffffff;--ndon:#FEF9C3}
+  :root{--amb:#6C67BD;--bad:#F0918A;--nd:#1b1b24;--ndon:#2a2410}
+  body.light{--amb:#6C67BD;--bad:#A83426;--nd:#ffffff;--ndon:#6C67BD}
   .hero .wrap{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"top f2" "bot f1";column-gap:44px;row-gap:26px;align-items:center}
   .h-top{grid-area:top}.h-bot{grid-area:bot}
   .hero .f1,.hero .f2{margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.35)}
@@ -387,9 +388,7 @@
 
 <div class="topo"><div class="wrap">
   <span class="marca">
-    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
-    <span class="sep" aria-hidden="true">-</span>
-    <a class="pro" href="https://inema.pro" target="_blank" rel="noopener">PRO</a>
+    <a class="arckhe" href="https://linnoff88-dev.github.io/arckhe-chat-agentes-docker" target="_blank" rel="noopener">ARCKHÉ AI</a>
   </span>
   <nav class="menu" aria-label="Sections">
     <a href="#jeitos">What is in the box</a><a href="#importantes">Questions</a><a href="#comecar">In practice</a><a href="#video">Video</a><a href="#prova">Measured</a>
@@ -440,7 +439,7 @@
     <li><span><b>the 13 kits</b> the workshop uses, already copied to your projects folder;</span></li>
     <li><span><b>the services</b> that can stay on 24 hours a day: the terminal, the queue, the schedule and the support desk.</span></li>
   </ul>
-  <p class="mut">The "From chat to agent" workshop (December 11–13, 2026, Refúgio INEMA, Canela-RS) is where it all comes from. Day 1: the terminal and your Jarvis (a personal assistant). Day 2: queues and social media on autopilot. Day 3: customer support and harness (the locks and checks around the agent). The box brings what the three days use.</p>
+  <p class="mut">The "From chat to agent" workshop (December 11–13, 2026, Refúgio ARCKHÉ AI, Canela-RS) is where it all comes from. Day 1: the terminal and your Jarvis (a personal assistant). Day 2: queues and social media on autopilot. Day 3: customer support and harness (the locks and checks around the agent). The box brings what the three days use.</p>
 </div></div></section>
 
 <section id="quem"><div class="wrap">
@@ -695,7 +694,7 @@
     </div>
     <div class="bloco">
       <h3>By hand</h3>
-      <p>You choose what to install and understand each piece. It is in the <a href="https://github.com/inematds/chat-agentes-docker/blob/main/PASSO-A-PASSO.md" target="_blank" rel="noopener">manual step-by-step guide (in Portuguese)</a>.</p>
+      <p>You choose what to install and understand each piece. It is in the <a href="https://github.com/linnoff88-dev/arckhe-chat-agentes-docker/blob/main/PASSO-A-PASSO.md" target="_blank" rel="noopener">manual step-by-step guide (in Portuguese)</a>.</p>
     </div>
   </div>
   <p class="analogia"><b>In everyday life:</b> furniture that comes already assembled, or the kind that comes in a box with a manual. Both work; what changes is how much time you want to spend.</p>
@@ -743,7 +742,7 @@
       <button class="btn" id="copiar" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span id="copiarTxt">Copy the prompt</span></button>
     </div>
-<pre id="pedidoTxt">Read the project https://github.com/inematds/chat-agentes-docker (start with the README). Check whether my computer (or my VPS) has Docker.
+<pre id="pedidoTxt">Read the project https://github.com/linnoff88-dev/arckhe-chat-agentes-docker (start with the README). Check whether my computer (or my VPS) has Docker.
 
 Tell me in plain English what I will need to have (subscription, accounts, tokens), start the box by following the README and run imersao-checar inside it. Show me the result piece by piece.
 
@@ -752,8 +751,8 @@ Do not put any key in a file without asking me, and stop before anything that co
   <span class="vh" id="aviso" role="status" aria-live="polite"></span>
   <div class="cartoes3">
     <div class="bloco"><h3>Just want to understand, without installing?</h3><p class="mut">The animated flows above explain everything. There is no online version: the box runs on your own machine.</p></div>
-    <div class="bloco"><h3>Where do I download it?</h3><p class="mut">There is no installer. The box is in the repository (the page where the kit's code lives): <a href="https://github.com/inematds/chat-agentes-docker" target="_blank" rel="noopener">github.com/inematds/chat-agentes-docker</a>.</p></div>
-    <div class="bloco"><h3>Is it technical?</h3><p class="mut">The commands, the files and the process from start to finish are in the <a href="https://github.com/inematds/chat-agentes-docker/blob/main/README.en.md#technical-installation" target="_blank" rel="noopener">README, in the technical installation</a>. The manual step-by-step guide, piece by piece, is in the <a href="https://github.com/inematds/chat-agentes-docker/blob/main/PASSO-A-PASSO.md" target="_blank" rel="noopener">PASSO-A-PASSO (in Portuguese)</a>.</p></div>
+    <div class="bloco"><h3>Where do I download it?</h3><p class="mut">There is no installer. The box is in the repository (the page where the kit's code lives): <a href="https://github.com/linnoff88-dev/arckhe-chat-agentes-docker" target="_blank" rel="noopener">github.com/linnoff88-dev/arckhe-chat-agentes-docker</a>.</p></div>
+    <div class="bloco"><h3>Is it technical?</h3><p class="mut">The commands, the files and the process from start to finish are in the <a href="https://github.com/linnoff88-dev/arckhe-chat-agentes-docker/blob/main/README.en.md#technical-installation" target="_blank" rel="noopener">README, in the technical installation</a>. The manual step-by-step guide, piece by piece, is in the <a href="https://github.com/linnoff88-dev/arckhe-chat-agentes-docker/blob/main/PASSO-A-PASSO.md" target="_blank" rel="noopener">PASSO-A-PASSO (in Portuguese)</a>.</p></div>
   </div>
 </div></div></section>
 
@@ -769,10 +768,10 @@ Do not put any key in a file without asking me, and stop before anything that co
   <p class="kicker">Measured</p>
   <h2>What has already been measured</h2>
     <div class="medidos" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin:18px 0">
-    <div class="bloco"><p style="font:800 2.2rem Sora,sans-serif;color:var(--amb,#FACC15);margin:0">2.1 GB</p><p>to carry on a USB stick (3.9 GB once installed).</p></div>
-    <div class="bloco"><p style="font:800 2.2rem Sora,sans-serif;color:var(--amb,#FACC15);margin:0">12 s</p><p>to transcribe 14 s of Portuguese speech on the processor alone, no graphics card.</p></div>
-    <div class="bloco"><p style="font:800 2.2rem Sora,sans-serif;color:var(--amb,#FACC15);margin:0">1,691 of 1,694</p><p>tests pass inside the box, across the 4 kits that include tests. The 3 that fail depend on a project that isn't on GitHub yet.</p></div>
-    <div class="bloco"><p style="font:800 2.2rem Sora,sans-serif;color:var(--amb,#FACC15);margin:0">4.5 min</p><p>to build the box from scratch on a test computer, not counting the download. The check returned "Ready for the workshop".</p></div>
+    <div class="bloco"><p style="font:800 2.2rem Sora,sans-serif;color:var(--amb,#6C67BD);margin:0">2.1 GB</p><p>to carry on a USB stick (3.9 GB once installed).</p></div>
+    <div class="bloco"><p style="font:800 2.2rem Sora,sans-serif;color:var(--amb,#6C67BD);margin:0">12 s</p><p>to transcribe 14 s of Portuguese speech on the processor alone, no graphics card.</p></div>
+    <div class="bloco"><p style="font:800 2.2rem Sora,sans-serif;color:var(--amb,#6C67BD);margin:0">1,691 of 1,694</p><p>tests pass inside the box, across the 4 kits that include tests. The 3 that fail depend on a project that isn't on GitHub yet.</p></div>
+    <div class="bloco"><p style="font:800 2.2rem Sora,sans-serif;color:var(--amb,#6C67BD);margin:0">4.5 min</p><p>to build the box from scratch on a test computer, not counting the download. The check returned "Ready for the workshop".</p></div>
   </div>
   <p class="sub">Measured on 12/07/2026 on an ARM Linux computer (the same kind of processor as a Mac M). Windows and a regular VPS are still to be tested.</p>
 </div></section>
@@ -791,7 +790,7 @@ Do not put any key in a file without asking me, and stop before anything that co
 
 <section class="fecho"><div class="wrap">
   <h2>And you: what still stands between your chat and your first agent?</h2>
-  <p>Come tell us, and see more free kits at <a href="https://inema.club" target="_blank" rel="noopener">inema.club</a>, right on the web.</p>
+  <p>Come tell us, and see more free kits at <a href="https://linnoff88-dev.github.io/arckhe-chat-agentes-docker" target="_blank" rel="noopener">arckhe</a>, right on the web.</p>
   <div class="cta"><a class="btn" href="#comecar">Go to the prompt</a></div>
 </div></section>
 
@@ -799,9 +798,9 @@ Do not put any key in a file without asking me, and stop before anything that co
 
 <footer><div class="wrap">
   <nav aria-label="Footer">
-    <span>From chat to agent box · INEMA kit</span>
-    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
-    <a href="https://github.com/inematds/chat-agentes-docker" target="_blank" rel="noopener">GitHub</a>
+    <span>From chat to agent box · ARCKHÉ AI kit</span>
+    <a class="arckhe" href="https://linnoff88-dev.github.io/arckhe-chat-agentes-docker" target="_blank" rel="noopener">ARCKHÉ AI</a>
+    <a href="https://github.com/linnoff88-dev/arckhe-chat-agentes-docker" target="_blank" rel="noopener">GitHub</a>
   </nav>
   <button class="tema" id="tema" type="button">Light theme</button>
 </div></footer>

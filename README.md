@@ -1,12 +1,12 @@
 # Caixa da imersão "Do chat ao agente" — tudo dos 3 dias num Docker
 
-[![Caixa da imersão Do chat ao agente](guia/assets/banner.jpg)](https://inematds.github.io/chat-agentes-docker/guia/)
+[![Caixa da imersão Do chat ao agente](capa/capa.png)](https://linnoff88-dev.github.io/arckhe-chat-agentes-docker/guia/)
 
 **🇧🇷 [Português](README.md) · 🇺🇸 [English](README.en.md) · 🇪🇸 [Español](README.es.md)**
 
 ## O que é
 
-Um Docker que traz pronto tudo o que a imersão presencial **Do chat ao agente** (11 a 13/12/2026, Refúgio INEMA,
+Um Docker que traz pronto tudo o que a imersão presencial **Do chat ao agente** (11 a 13/12/2026, Refúgio ARCKHÉ AI,
 Canela) usa nos 3 dias: Claude Code e Codex, Git, Node 22, Python, o Whisper para transcrever, e 13 kits já baixados
 (o Jarvis, o bot de fila inemaccbot, o atende-leads, o Agente Blindado e os kits de harness), mais os 3 motores de vídeo que o bot chama. Roda no notebook ou numa
 VPS (servidor alugado) ligado 24 horas. A caixa traz as ferramentas; o login da sua assinatura, os tokens do Telegram
@@ -14,7 +14,7 @@ e as chaves de API continuam sendo seus.
 
 ## 📖 Guia de uso
 
-Guia completo: **https://inematds.github.io/chat-agentes-docker/guia/**
+Guia completo: **https://linnoff88-dev.github.io/arckhe-chat-agentes-docker/guia/**
 
 Prefere instalar à mão, peça por peça? **[PASSO-A-PASSO.md](PASSO-A-PASSO.md)** (com e sem Docker).
 Por que a caixa existe e o que ela não resolve: **[ANALISE.md](ANALISE.md)**.
@@ -24,7 +24,7 @@ Por que a caixa existe e o que ela não resolve: **[ANALISE.md](ANALISE.md)**.
 Abra o Claude Code ou o Codex numa pasta sua e cole:
 
 ```text
-Leia o projeto https://github.com/inematds/chat-agentes-docker (comece pelo README). Veja se o meu computador
+Leia o projeto https://github.com/linnoff88-dev/arckhe-chat-agentes-docker (comece pelo README). Veja se o meu computador
 (ou a minha VPS) tem Docker. Me diga em português simples o que vou precisar ter (assinatura, contas, tokens),
 suba a caixa seguindo o README e rode imersao-checar dentro dela. Não coloque nenhuma chave em arquivo sem me
 perguntar e pare antes de qualquer coisa que gaste dinheiro.
@@ -56,7 +56,7 @@ perguntar e pare antes de qualquer coisa que gaste dinheiro.
 ### Subir no notebook
 
 ```bash
-git clone https://github.com/inematds/chat-agentes-docker.git
+git clone https://github.com/linnoff88-dev/arckhe-chat-agentes-docker.git
 cd chat-agentes-docker
 cp env.exemplo .env && chmod 600 .env
 docker compose up -d --build          # 1ª vez: baixa e monta a imagem
@@ -117,7 +117,7 @@ A caixa só tem o lugar da chave: preencha no `.env` (que nunca vai para a image
 ### Pendrive (sem internet)
 
 ```bash
-docker save ghcr.io/inematds/chat-agentes-docker:latest | gzip > caixa-imersao.tar.gz   # quem tem a imagem
+docker save ghcr.io/linnoff88-dev/chat-agentes-docker:latest | gzip > caixa-imersao.tar.gz   # quem tem a imagem
 docker load < caixa-imersao.tar.gz                                                      # no notebook do aluno
 ```
 
@@ -167,6 +167,6 @@ Ainda não testado: Windows (Docker Desktop), Mac M e VPS amd64. A imagem amd64 
 | 3 | Construir a imagem | `docker compose build oficina` | ⚙️ script |
 | 4 | Conferir a caixa e rodar os testes dos kits | `imersao-checar --sem-login` + seção Testes | ⚙️ script |
 | 5 | Guia PT/EN/ES e revisão independente | `guia/` | 🤖 agente + revisor |
-| 6 | Publicar repo, guia e imagem | `git push` (Pages por Actions), `docker push ghcr.io/inematds/chat-agentes-docker` | 🧠 sessão com o Nei |
-| 7 | Card no portal e post no INEMA.FTD | skills `atualiza-portal` e `postar-telegram` | 🧠 sessão com o Nei |
+| 6 | Publicar repo, guia e imagem | `git push` (Pages por Actions), `docker push ghcr.io/linnoff88-dev/chat-agentes-docker` | 🧠 sessão com o Nei |
+| 7 | Card no portal e post no ARCKHÉ AI.FTD | skills `atualiza-portal` e `postar-telegram` | 🧠 sessão com o Nei |
 | 8 | Testar em Windows e Mac reais | Docker Desktop + `imersao-checar` | 🧠 sessão com o Nei |

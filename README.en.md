@@ -1,12 +1,12 @@
 # The "From chat to agent" immersion box — everything from the 3 days in one Docker
 
-[![The From chat to agent immersion box](guia/assets/banner-en.jpg)](https://inematds.github.io/chat-agentes-docker/guia/en/)
+[![The From chat to agent immersion box](capa/capa.png)](https://linnoff88-dev.github.io/arckhe-chat-agentes-docker/guia/en/)
 
 **🇧🇷 [Português](README.md) · 🇺🇸 [English](README.en.md) · 🇪🇸 [Español](README.es.md)**
 
 ## What it is
 
-A Docker image that comes ready with everything the in-person immersion **From chat to agent** (11–13/12/2026, Refúgio INEMA,
+A Docker image that comes ready with everything the in-person immersion **From chat to agent** (11–13/12/2026, Refúgio ARCKHÉ AI,
 Canela) uses across the 3 days: Claude Code and Codex, Git, Node 22, Python, Whisper for transcription, and 13 kits already downloaded
 (Jarvis, the inemaccbot queue bot, atende-leads, Agente Blindado and the harness kits), plus the 3 video engines the bot calls. It runs on your laptop or on a
 VPS (rented server) running 24 hours a day. The box brings the tools; your subscription login, Telegram tokens
@@ -14,7 +14,7 @@ and API keys remain yours.
 
 ## 📖 User guide
 
-Full guide: **https://inematds.github.io/chat-agentes-docker/guia/en/**
+Full guide: **https://linnoff88-dev.github.io/arckhe-chat-agentes-docker/guia/en/**
 
 Prefer to install by hand, piece by piece? **[PASSO-A-PASSO.md](PASSO-A-PASSO.md) (in Portuguese)** (with and without Docker).
 Why the box exists and what it doesn't solve: **[ANALISE.md](ANALISE.md) (in Portuguese)**.
@@ -24,7 +24,7 @@ Why the box exists and what it doesn't solve: **[ANALISE.md](ANALISE.md) (in Por
 Open Claude Code or Codex in a folder of yours and paste:
 
 ```text
-Leia o projeto https://github.com/inematds/chat-agentes-docker (comece pelo README). Veja se o meu computador
+Leia o projeto https://github.com/linnoff88-dev/arckhe-chat-agentes-docker (comece pelo README). Veja se o meu computador
 (ou a minha VPS) tem Docker. Me diga em português simples o que vou precisar ter (assinatura, contas, tokens),
 suba a caixa seguindo o README e rode imersao-checar dentro dela. Não coloque nenhuma chave em arquivo sem me
 perguntar e pare antes de qualquer coisa que gaste dinheiro.
@@ -56,7 +56,7 @@ perguntar e pare antes de qualquer coisa que gaste dinheiro.
 ### Start it on your laptop
 
 ```bash
-git clone https://github.com/inematds/chat-agentes-docker.git
+git clone https://github.com/linnoff88-dev/arckhe-chat-agentes-docker.git
 cd chat-agentes-docker
 cp env.exemplo .env && chmod 600 .env
 docker compose up -d --build          # 1ª vez: baixa e monta a imagem
@@ -117,7 +117,7 @@ The box only provides a slot for the key: fill it in `.env` (which never goes in
 ### USB drive (no internet)
 
 ```bash
-docker save ghcr.io/inematds/chat-agentes-docker:latest | gzip > caixa-imersao.tar.gz   # quem tem a imagem
+docker save ghcr.io/linnoff88-dev/chat-agentes-docker:latest | gzip > caixa-imersao.tar.gz   # quem tem a imagem
 docker load < caixa-imersao.tar.gz                                                      # no notebook do aluno
 ```
 
@@ -167,6 +167,6 @@ Not yet tested: Windows (Docker Desktop), Mac M and amd64 VPS. The amd64 image i
 | 3 | Build the image | `docker compose build oficina` | ⚙️ script |
 | 4 | Check the box and run the kits' tests | `imersao-checar --sem-login` + Tests section | ⚙️ script |
 | 5 | PT/EN/ES guide and independent review | `guia/` | 🤖 agent + reviewer |
-| 6 | Publish repo, guide and image | `git push` (Pages via Actions), `docker push ghcr.io/inematds/chat-agentes-docker` | 🧠 session with Nei |
-| 7 | Portal card and post on INEMA.FTD | `atualiza-portal` and `postar-telegram` skills | 🧠 session with Nei |
+| 6 | Publish repo, guide and image | `git push` (Pages via Actions), `docker push ghcr.io/linnoff88-dev/chat-agentes-docker` | 🧠 session with Nei |
+| 7 | Portal card and post on ARCKHÉ AI.FTD | `atualiza-portal` and `postar-telegram` skills | 🧠 session with Nei |
 | 8 | Test on real Windows and Mac machines | Docker Desktop + `imersao-checar` | 🧠 session with Nei |

@@ -123,7 +123,7 @@ Depois escreva o `README.md` e o `AGENTS.md` (blocos 3 a 5 do dia 1) e abra o ag
 
 ```bash
 cd ~/projetos
-git clone https://github.com/inematds/intelecto.git
+git clone https://github.com/linnoff88-dev/intelecto.git
 cd intelecto/exemplo-jarvis
 python3 -m unittest discover -s . -p 'test_*.py' -v
 python3 smoke.py
@@ -137,7 +137,7 @@ Só biblioteca padrão do Python: sem `pip`, sem internet, sem chave.
 1. No Telegram, `@BotFather` → `/newbot` → guarde o token **só** no `.env` do seu Jarvis.
 2. Cérebro na nuvem: chave do [OpenRouter](https://openrouter.ai/keys) no `.env`.
    Cérebro local (opcional, máquina com 16 GB ou mais): instale o [Ollama](https://ollama.com) e baixe um modelo pequeno.
-3. Monte o briefing na [mercearia](https://inematds.github.io/intelecto/) e peça ao agente:
+3. Monte o briefing na [mercearia](https://linnoff88-dev.github.io/arckhe-chat-agentes-docker/intelecto/) e peça ao agente:
    "Construa o meu assistente a partir deste briefing e do doc/intelecto.md, com testes."
 
 **Pronto quando:** você manda "oi" no Telegram e ele responde com o nome e o jeito que você definiu;
@@ -157,7 +157,7 @@ Ollama em container: `docker run -d -p 11434:11434 -v ollama:/root/.ollama ollam
 
 ```bash
 cd ~/projetos
-git clone https://github.com/inematds/jornada-agentes.git
+git clone https://github.com/linnoff88-dev/jornada-agentes.git
 cd jornada-agentes
 mkdir -p fila/entrada
 echo "Resuma em 5 linhas o que é uma fila de tarefas." > fila/entrada/01.md
@@ -173,9 +173,9 @@ Crie **outro** bot no `@BotFather` (não reuse o token do Jarvis: dois processos
 
 ```bash
 cd ~/projetos
-git clone https://github.com/inematds/inemaccbot.git
-git clone https://github.com/inematds/promoavatar.git      # repos irmãos, na mesma pasta
-git clone https://github.com/inematds/promoavatar3.git
+git clone https://github.com/linnoff88-dev/inemaccbot.git
+git clone https://github.com/linnoff88-dev/promoavatar.git      # repos irmãos, na mesma pasta
+git clone https://github.com/linnoff88-dev/promoavatar3.git
 cd inemaccbot
 ./scripts/instalar.sh --checar      # só diz o que falta, não muda nada
 npm ci
@@ -213,7 +213,7 @@ docker run -d --name fila --restart unless-stopped \
 
 O bloco 8 transcreve um vídeo de referência no seu computador (Whisper) e roda `confere.py base.md transcript.txt`.
 O `confere.py` vem pronto para copiar na aula 4 do curso
-[Redes no automático](https://inematds.github.io/do-chat-ao-agente-redes-v72/).
+[Redes no automático](https://linnoff88-dev.github.io/arckhe-chat-agentes-docker/do-chat-ao-agente-redes-v72/).
 
 ```bash
 python3 -m venv ~/.venvs/whisper && . ~/.venvs/whisper/bin/activate
@@ -243,7 +243,7 @@ Avatar (HeyGen) e publicação ficam como demonstração, ensaiados com `| sombr
 
 ```bash
 cd ~/projetos
-git clone https://github.com/inematds/atende-leads.git
+git clone https://github.com/linnoff88-dev/atende-leads.git
 cd atende-leads
 ./atende serve --porta 8080 --dados dados
 ```
@@ -263,7 +263,7 @@ WhatsApp: `http://localhost:8081/manager`, criar a instância e ler o QR Code co
 
 ```bash
 cd ~/projetos
-git clone https://github.com/inematds/agente-blindado.git
+git clone https://github.com/linnoff88-dev/agente-blindado.git
 cd agente-blindado
 ./instalar.sh ~/projetos/meu-primeiro-agente escritor
 python3 -m pytest teste/ -q
@@ -275,8 +275,8 @@ com a mensagem da trava 4.
 ### 12. Estação A ou B
 
 ```bash
-git clone https://github.com/inematds/site-que-vende.git
-git clone https://github.com/inematds/prospeccao-por-sinais.git   # pede conta no Clay ANTES do evento
+git clone https://github.com/linnoff88-dev/site-que-vende.git
+git clone https://github.com/linnoff88-dev/prospeccao-por-sinais.git   # pede conta no Clay ANTES do evento
 ```
 
 ---
@@ -288,7 +288,7 @@ git clone https://github.com/inematds/prospeccao-por-sinais.git   # pede conta n
 ```bash
 cd ~/projetos
 for r in caixa-do-agente audite-seu-claude esforco-certo agente-que-aprende execucao-longa; do
-  git clone https://github.com/inematds/$r.git
+  git clone https://github.com/linnoff88-dev/$r.git
 done
 python3 caixa-do-agente/auditar.py ~/projetos/meu-primeiro-agente
 ```

@@ -14,7 +14,7 @@
 # ou pela Tailscale. O Telegram funciona por saída (long polling), sem porta aberta.
 
 x-caixa: &caixa
-  image: ${CAIXA_IMAGEM:-ghcr.io/inematds/chat-agentes-docker:latest}
+  image: ${CAIXA_IMAGEM:-ghcr.io/linnoff88-dev/chat-agentes-docker:latest}
   build:
     context: .
     args:

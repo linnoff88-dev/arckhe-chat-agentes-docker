@@ -29,14 +29,14 @@ exercícios (`jornada-agentes/exercicios/`) e dos READMEs de cada projeto usado 
 | 3 manhã | 5 | Estação A ou B | `site-que-vende` ou `prospeccao-por-sinais` (este pede conta no Clay **antes** do evento) |
 | 3 tarde | 6–10 | Harness | `caixa-do-agente`, `audite-seu-claude`, `esforco-certo`, `agente-que-aprende`, `execucao-longa` |
 
-Todos os repositórios acima são **públicos** em `inematds/` (conferido em 07/12 com `gh repo view`).
+Todos os repositórios acima são **públicos** em `linnoff88-dev/` (conferido em 07/12 com `gh repo view`).
 
 ## O que já existe de Docker
 
 | Projeto | Tem Docker? | Serve para a imersão? |
 |---|---|---|
 | `atende-leads` | Sim: `Dockerfile` + `docker-compose.yml`, perfil `evolution` (WhatsApp + Postgres) | Sim, como está. É o único pronto para aluno. |
-| `inemaccbot/deploy/docker` ("caixa" inema-motores) | Sim: Debian 13 + Node 22 + Codex + Playwright + supercronic | **Não direto.** É a caixa de produção da VPS: caminho fixo `/home/nmaldaner`, monta os repos do host, desliga o `claude` (só Codex) e traz todos os motores de vídeo. Serve como **fonte de peças** (supercronic no lugar do systemd, pastas do Playwright, usuário com UID do host). |
+| `inemaccbot/deploy/docker` ("caixa" arckhe-motores) | Sim: Debian 13 + Node 22 + Codex + Playwright + supercronic | **Não direto.** É a caixa de produção da VPS: caminho fixo `/home/nmaldaner`, monta os repos do host, desliga o `claude` (só Codex) e traz todos os motores de vídeo. Serve como **fonte de peças** (supercronic no lugar do systemd, pastas do Playwright, usuário com UID do host). |
 | `intelecto` | Não (o próprio README diz "0 Docker containers") | O Jarvis é construído pelo agente a partir do briefing. Só o `exemplo-jarvis` pode vir pronto. |
 | Demais kits do dia 3 | Não | São scripts Python/bash; entram na imagem como clones. |
 
@@ -106,7 +106,7 @@ Hoje é segunda, 07/12. O evento começa sexta, 11/12.
 |---|---|---|
 | seg–ter | `imersao-checar` + imagem + compose; testar aqui no Linux do zero | baixo |
 | qua | testar num notebook Windows (Docker Desktop) e num Mac M | **médio**: é onde aparece erro de arquitetura e de permissão de pasta |
-| qui | publicar a imagem no `ghcr.io/inematds`, gravar 10 pendrives, e-mail com o pré-checklist | baixo |
+| qui | publicar a imagem no `ghcr.io/linnoff88-dev`, gravar 10 pendrives, e-mail com o pré-checklist | baixo |
 | depois | guia da caixa + PLAYBOOK no repo, vídeo curto "instalar a caixa" | — |
 
 Se não der para testar em Windows real até quarta, levar a caixa só como plano B do instrutor

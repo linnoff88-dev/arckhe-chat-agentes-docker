@@ -1,12 +1,12 @@
 # Caja de la inmersión "Do chat ao agente": todo lo de los 3 días en un Docker
 
-[![Caja de la inmersión Do chat ao agente](guia/assets/banner-es.jpg)](https://inematds.github.io/chat-agentes-docker/guia/es/)
+[![Caja de la inmersión Do chat ao agente](capa/capa.png)](https://linnoff88-dev.github.io/arckhe-chat-agentes-docker/guia/es/)
 
 **🇧🇷 [Português](README.md) · 🇺🇸 [English](README.en.md) · 🇪🇸 [Español](README.es.md)**
 
 ## Qué es
 
-Un Docker que trae listo todo lo que la inmersión presencial **Do chat ao agente** (11 al 13/12/2026, Refúgio INEMA,
+Un Docker que trae listo todo lo que la inmersión presencial **Do chat ao agente** (11 al 13/12/2026, Refúgio ARCKHÉ AI,
 Canela) usa en los 3 días: Claude Code y Codex, Git, Node 22, Python, Whisper para transcribir, y 13 kits ya descargados
 (Jarvis, el bot de cola inemaccbot, atende-leads, Agente Blindado y los kits de harness), más los 3 motores de video que usa el bot. Funciona en el portátil o en una
 VPS (servidor alquilado) encendida las 24 horas. La caja trae las herramientas; el inicio de sesión de tu suscripción, los tokens de Telegram
@@ -14,7 +14,7 @@ y las claves de API siguen siendo tuyos.
 
 ## 📖 Guía de uso
 
-Guía completa: **https://inematds.github.io/chat-agentes-docker/guia/es/**
+Guía completa: **https://linnoff88-dev.github.io/arckhe-chat-agentes-docker/guia/es/**
 
 ¿Prefieres instalar a mano, pieza por pieza? **[PASSO-A-PASSO.md](PASSO-A-PASSO.md)** (en portugués) (con y sin Docker).
 Por qué existe la caja y qué no resuelve: **[ANALISE.md](ANALISE.md)** (en portugués).
@@ -24,7 +24,7 @@ Por qué existe la caja y qué no resuelve: **[ANALISE.md](ANALISE.md)** (en por
 Abre Claude Code o Codex en una carpeta tuya y pega:
 
 ```text
-Leia o projeto https://github.com/inematds/chat-agentes-docker (comece pelo README). Veja se o meu computador
+Leia o projeto https://github.com/linnoff88-dev/arckhe-chat-agentes-docker (comece pelo README). Veja se o meu computador
 (ou a minha VPS) tem Docker. Me diga em português simples o que vou precisar ter (assinatura, contas, tokens),
 suba a caixa seguindo o README e rode imersao-checar dentro dela. Não coloque nenhuma chave em arquivo sem me
 perguntar e pare antes de qualquer coisa que gaste dinheiro.
@@ -56,7 +56,7 @@ perguntar e pare antes de qualquer coisa que gaste dinheiro.
 ### Levantarla en el portátil
 
 ```bash
-git clone https://github.com/inematds/chat-agentes-docker.git
+git clone https://github.com/linnoff88-dev/arckhe-chat-agentes-docker.git
 cd chat-agentes-docker
 cp env.exemplo .env && chmod 600 .env
 docker compose up -d --build          # 1ª vez: baixa e monta a imagem
@@ -117,7 +117,7 @@ La caja solo tiene el hueco para la clave: rellénala en el `.env` (que nunca va
 ### Pendrive (sin internet)
 
 ```bash
-docker save ghcr.io/inematds/chat-agentes-docker:latest | gzip > caixa-imersao.tar.gz   # quem tem a imagem
+docker save ghcr.io/linnoff88-dev/chat-agentes-docker:latest | gzip > caixa-imersao.tar.gz   # quem tem a imagem
 docker load < caixa-imersao.tar.gz                                                      # no notebook do aluno
 ```
 
@@ -167,6 +167,6 @@ Aún sin probar: Windows (Docker Desktop), Mac M y VPS amd64. La imagen amd64 sa
 | 3 | Construir la imagen | `docker compose build oficina` | ⚙️ script |
 | 4 | Verificar la caja y ejecutar las pruebas de los kits | `imersao-checar --sem-login` + sección Pruebas | ⚙️ script |
 | 5 | Guía PT/EN/ES y revisión independiente | `guia/` | 🤖 agente + revisor |
-| 6 | Publicar repo, guía e imagen | `git push` (Pages vía Actions), `docker push ghcr.io/inematds/chat-agentes-docker` | 🧠 sesión con Nei |
-| 7 | Tarjeta en el portal y post en INEMA.FTD | skills `atualiza-portal` y `postar-telegram` | 🧠 sesión con Nei |
+| 6 | Publicar repo, guía e imagen | `git push` (Pages vía Actions), `docker push ghcr.io/linnoff88-dev/chat-agentes-docker` | 🧠 sesión con Nei |
+| 7 | Tarjeta en el portal y post en ARCKHÉ AI.FTD | skills `atualiza-portal` y `postar-telegram` | 🧠 sesión con Nei |
 | 8 | Probar en Windows y Mac reales | Docker Desktop + `imersao-checar` | 🧠 sesión con Nei |
